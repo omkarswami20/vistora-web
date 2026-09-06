@@ -96,6 +96,7 @@ import AuthCard from '../components/common/AuthCard.vue';
 import AppInput from '../components/common/AppInput.vue';
 import AppButton from '../components/common/AppButton.vue';
 import ErrorMessage from '../components/common/ErrorMessage.vue';
+import { getApiErrorMessage } from '../utils/apiError';
 
 const form = reactive({
   name: '',
@@ -116,8 +117,8 @@ async function handleRegister() {
       mobile: form?.mobile ?? '',
       role: form?.role ?? 'GUEST',
     });
-  } catch (err: any) {
-    errorMsg.value = err?.response?.data?.message ?? 'Registration failed';
+  } catch (err: unknown) {
+    errorMsg.value = getApiErrorMessage(err, 'Registration failed');
   }
 }
 </script>

@@ -34,10 +34,10 @@ const processQueue = (error: unknown, token: string | null = null) => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
+    const originalRequest = error?.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (originalRequest.url === '/auth/refresh') {
+    if (error?.response?.status === 401 && originalRequest && !originalRequest._retry) {
+      if (originalRequest?.url === '/auth/refresh') {
         localStorage.clear();
         window.location.href = '/login';
         return Promise.reject(error);
@@ -48,6 +48,7 @@ api.interceptors.response.use(
           failedQueue.push({ resolve, reject });
         })
           .then((token) => {
+            originalRequest.headers = originalRequest.headers ?? {};
             originalRequest.headers.Authorization = `Bearer ${token}`;
             return api(originalRequest);
           })
@@ -69,7 +70,10 @@ api.interceptors.response.use(
           refreshToken,
         });
 
-        const newAccessToken = data.accessToken;
+        const newAccessToken = data?.accessToken ?? '';
+        if (!newAccessToken) {
+          throw new Error('Token refresh did not return an access token');
+        }
         localStorage.setItem('accessToken', newAccessToken);
         api.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
 

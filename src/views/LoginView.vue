@@ -33,6 +33,7 @@
           label="6-Digit Security Code"
           :length="6"
           autofocus
+          :disabled="verifyOtpMutation.isPending.value"
         />
       </div>
 
@@ -88,6 +89,7 @@ import AppInput from '../components/common/AppInput.vue';
 import PinInput from '../components/common/PinInput.vue';
 import AppButton from '../components/common/AppButton.vue';
 import ErrorMessage from '../components/common/ErrorMessage.vue';
+import { getApiErrorMessage, isServerRejected } from '../utils/apiError';
 
 const mobile = ref('');
 const otp = ref('');
@@ -108,8 +110,8 @@ async function handleRequestOtp() {
     await requestOtpMutation.mutateAsync({ mobile: mobile.value });
     otp.value = '';
     step.value = 'OTP';
-  } catch (err: any) {
-    errorMsg.value = err?.response?.data?.message ?? 'Failed to dispatch verification code';
+  } catch (err: unknown) {
+    errorMsg.value = getApiErrorMessage(err, 'Failed to dispatch verification code');
   }
 }
 
@@ -117,8 +119,8 @@ async function handleResendOtp() {
   errorMsg.value = '';
   try {
     await requestOtpMutation.mutateAsync({ mobile: mobile.value });
-  } catch (err: any) {
-    errorMsg.value = err?.response?.data?.message ?? 'Failed to resend verification code';
+  } catch (err: unknown) {
+    errorMsg.value = getApiErrorMessage(err, 'Failed to resend verification code');
   }
 }
 
@@ -129,8 +131,11 @@ async function handleVerifyOtp() {
       mobile: mobile.value ?? '',
       otp: otp.value ?? '',
     });
-  } catch (err: any) {
-    errorMsg.value = err?.response?.data?.message ?? 'Invalid authentication code';
+  } catch (err: unknown) {
+    if (isServerRejected(err)) {
+      otp.value = '';
+    }
+    errorMsg.value = getApiErrorMessage(err, 'Invalid authentication code');
   }
 }
 </script>

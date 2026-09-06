@@ -4,16 +4,45 @@
       {{ label }}
     </label>
 
-    <v-otp-input
-      :model-value="modelValue ?? ''"
-      :length="length ?? 4"
-      :type="type ?? 'password'"
-      :autofocus="Boolean(autofocus)"
-      :error="Boolean(error)"
-      variant="outlined"
-      class="pin-otp-field"
-      @update:model-value="(val) => emit('update:modelValue', val)"
-    />
+    <div class="pin-input-row">
+      <v-otp-input
+        :model-value="modelValue ?? ''"
+        :length="length ?? 4"
+        :type="isVisible ? 'text' : (type ?? 'password')"
+        pattern="numeric"
+        :autofocus="Boolean(autofocus)"
+        :error="Boolean(error)"
+        :disabled="Boolean(disabled)"
+        variant="outlined"
+        class="pin-otp-field"
+        @update:model-value="handlePinUpdate"
+      />
+
+      <div class="pin-actions" aria-label="PIN input actions">
+        <v-btn
+          v-if="Boolean(revealable)"
+          :icon="isVisible ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+          :aria-label="isVisible ? 'Hide PIN' : 'Show PIN'"
+          :title="isVisible ? 'Hide PIN' : 'Show PIN'"
+          :disabled="Boolean(disabled)"
+          variant="text"
+          size="small"
+          type="button"
+          @click="isVisible = !isVisible"
+        />
+        <v-btn
+          v-if="Boolean(clearable)"
+          icon="mdi-backspace-outline"
+          aria-label="Remove last PIN digit"
+          title="Remove last digit"
+          :disabled="Boolean(disabled) || !(modelValue ?? '')"
+          variant="text"
+          size="small"
+          type="button"
+          @click="removeLastDigit"
+        />
+      </div>
+    </div>
 
     <p v-if="Boolean(error)" class="pin-error-text">
       {{ error }}
@@ -22,7 +51,9 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(
+import { ref } from 'vue';
+
+const props = withDefaults(
   defineProps<{
     modelValue?: string | null;
     length?: number;
@@ -30,6 +61,9 @@ withDefaults(
     autofocus?: boolean;
     error?: string | null;
     type?: 'password' | 'number' | 'text';
+    disabled?: boolean;
+    revealable?: boolean;
+    clearable?: boolean;
   }>(),
   {
     modelValue: '',
@@ -38,12 +72,25 @@ withDefaults(
     autofocus: false,
     error: '',
     type: 'password',
+    disabled: false,
+    revealable: true,
+    clearable: true,
   }
 );
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
+
+const isVisible = ref(false);
+
+function removeLastDigit() {
+  emit('update:modelValue', (props.modelValue ?? '').slice(0, -1));
+}
+
+function handlePinUpdate(value: string | number | null) {
+  emit('update:modelValue', String(value ?? '').replace(/\D/g, ''));
+}
 </script>
 
 <style scoped>
@@ -66,6 +113,21 @@ const emit = defineEmits<{
 
 .pin-otp-field {
   max-width: 320px;
+  flex: 1;
+}
+
+.pin-input-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  gap: 0.25rem;
+}
+
+.pin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
 }
 
 :deep(.v-otp-input__field) {

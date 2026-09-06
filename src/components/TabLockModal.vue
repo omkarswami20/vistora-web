@@ -15,6 +15,7 @@
           v-model="mpin"
           :length="4"
           autofocus
+          :disabled="unlockMpinMutation.isPending.value"
         />
 
         <ErrorMessage :message="errorMessage" />
@@ -46,6 +47,7 @@ import { useAuthMutations } from '../composables/useAuthMutations';
 import PinInput from './common/PinInput.vue';
 import AppButton from './common/AppButton.vue';
 import ErrorMessage from './common/ErrorMessage.vue';
+import { getApiErrorMessage, isServerRejected } from '../utils/apiError';
 
 const mpin = ref('');
 const errorMessage = ref('');
@@ -61,8 +63,11 @@ async function handleUnlock() {
   try {
     await unlockMpinMutation.mutateAsync(mpin.value ?? '');
     mpin.value = '';
-  } catch (err: any) {
-    errorMessage.value = err?.response?.data?.message ?? 'Invalid security MPIN';
+  } catch (err: unknown) {
+    if (isServerRejected(err)) {
+      mpin.value = '';
+    }
+    errorMessage.value = getApiErrorMessage(err, 'Invalid security MPIN');
   }
 }
 

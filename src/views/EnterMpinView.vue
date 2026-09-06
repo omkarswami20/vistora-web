@@ -13,6 +13,7 @@
         v-model="mpin"
         :length="4"
         autofocus
+        :disabled="verifyMpinMutation.isPending.value"
       />
 
       <ErrorMessage :message="errorMsg" />
@@ -45,6 +46,7 @@ import AuthCard from '../components/common/AuthCard.vue';
 import PinInput from '../components/common/PinInput.vue';
 import AppButton from '../components/common/AppButton.vue';
 import ErrorMessage from '../components/common/ErrorMessage.vue';
+import { getApiErrorMessage, isServerRejected } from '../utils/apiError';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -66,8 +68,11 @@ async function handleVerifyMpin() {
       otpTicket: authStore?.pendingOtpTicket ?? '',
       mpin: mpin.value ?? '',
     });
-  } catch (err: any) {
-    errorMsg.value = err?.response?.data?.message ?? 'Invalid security MPIN';
+  } catch (err: unknown) {
+    if (isServerRejected(err)) {
+      mpin.value = '';
+    }
+    errorMsg.value = getApiErrorMessage(err, 'Invalid security MPIN');
   }
 }
 </script>

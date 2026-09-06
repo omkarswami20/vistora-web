@@ -14,12 +14,14 @@
         label="Create New PIN"
         :length="4"
         autofocus
+        :disabled="setMpinMutation.isPending.value"
       />
 
       <PinInput
         v-model="confirmMpin"
         label="Confirm PIN"
         :length="4"
+        :disabled="setMpinMutation.isPending.value"
       />
 
       <ErrorMessage :message="errorMsg" />
@@ -43,6 +45,7 @@ import AuthCard from '../components/common/AuthCard.vue';
 import PinInput from '../components/common/PinInput.vue';
 import AppButton from '../components/common/AppButton.vue';
 import ErrorMessage from '../components/common/ErrorMessage.vue';
+import { getApiErrorMessage, isServerRejected } from '../utils/apiError';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -70,8 +73,12 @@ async function handleSetMpin() {
       otpTicket: authStore?.pendingOtpTicket ?? '',
       mpin: mpin.value ?? '',
     });
-  } catch (err: any) {
-    errorMsg.value = err?.response?.data?.message ?? 'Failed to configure MPIN';
+  } catch (err: unknown) {
+    if (isServerRejected(err)) {
+      mpin.value = '';
+      confirmMpin.value = '';
+    }
+    errorMsg.value = getApiErrorMessage(err, 'Failed to configure MPIN');
   }
 }
 </script>

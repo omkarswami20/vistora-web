@@ -3,10 +3,22 @@ import { ref, computed } from 'vue';
 import type { User, Role } from '../types/auth.types';
 
 export const useAuthStore = defineStore('auth', () => {
+  function getStoredUser(): User | null {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(storedUser) as User;
+    } catch {
+      localStorage.removeItem('user');
+      return null;
+    }
+  }
+
   // State
-  const user = ref<User | null>(
-    localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null
-  );
+  const user = ref<User | null>(getStoredUser());
   const accessToken = ref<string | null>(localStorage.getItem('accessToken'));
   const refreshToken = ref<string | null>(localStorage.getItem('refreshToken'));
 
