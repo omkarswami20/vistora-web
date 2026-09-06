@@ -1,41 +1,35 @@
 <template>
-  <div class="flex flex-col items-center">
-    <label v-if="Boolean(label)" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-      {{ label ?? '' }}
+  <div class="pin-input-container">
+    <label v-if="Boolean(label)" class="pin-label">
+      {{ label }}
     </label>
 
-    <input
-      type="password"
-      :maxlength="length ?? 4"
-      :value="modelValue ?? ''"
+    <v-otp-input
+      :model-value="modelValue ?? ''"
+      :length="length ?? 4"
+      :type="type ?? 'password'"
       :autofocus="Boolean(autofocus)"
-      :placeholder="placeholderText"
-      :class="[
-        'text-center font-mono text-2xl font-bold py-2.5 border rounded-xl focus:outline-none transition-all',
-        length === 6 ? 'w-56 tracking-[0.6em]' : 'w-44 tracking-[0.9em]',
-        hasError
-          ? 'border-red-300 focus:border-red-600 focus:ring-1 focus:ring-red-600'
-          : 'border-zinc-300 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900'
-      ]"
-      @input="handleInput"
+      :error="Boolean(error)"
+      variant="outlined"
+      class="pin-otp-field"
+      @update:model-value="(val) => emit('update:modelValue', val)"
     />
 
-    <p v-if="Boolean(error)" class="text-[11px] text-red-600 mt-1.5 font-medium">
-      {{ error ?? '' }}
+    <p v-if="Boolean(error)" class="pin-error-text">
+      {{ error }}
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-
-const props = withDefaults(
+withDefaults(
   defineProps<{
     modelValue?: string | null;
     length?: number;
     label?: string;
     autofocus?: boolean;
     error?: string | null;
+    type?: 'password' | 'number' | 'text';
   }>(),
   {
     modelValue: '',
@@ -43,21 +37,47 @@ const props = withDefaults(
     label: '',
     autofocus: false,
     error: '',
+    type: 'password',
   }
 );
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
-
-const hasError = computed(() => Boolean(props.error));
-const placeholderText = computed(() => '•'.repeat(props.length ?? 4));
-
-function handleInput(event: Event) {
-  const target = event?.target as HTMLInputElement | null;
-  const rawValue = target?.value ?? '';
-  // Only keep numeric digits
-  const sanitized = rawValue.replace(/\D/g, '').slice(0, props.length ?? 4);
-  emit('update:modelValue', sanitized);
-}
 </script>
+
+<style scoped>
+.pin-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.pin-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--theme-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.pin-otp-field {
+  max-width: 320px;
+}
+
+:deep(.v-otp-input__field) {
+  border-radius: var(--theme-radius-sm) !important;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.pin-error-text {
+  font-size: 0.75rem;
+  color: var(--theme-error);
+  margin-top: 0.375rem;
+  font-weight: 500;
+}
+</style>

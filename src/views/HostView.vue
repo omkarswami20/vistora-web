@@ -1,117 +1,106 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <!-- Host Header -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-zinc-200 gap-4">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl font-bold tracking-tight text-zinc-950">Host Management Console</h1>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-900 text-white shadow-xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Host Portal
-          </span>
-        </div>
-        <p class="text-xs text-zinc-500 mt-1">
-          Welcome back, {{ authStore.user?.name ?? 'Host' }} — Manage your property listings, reservations, and payouts.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button
-          @click="authStore.lockTab()"
-          class="flex items-center gap-2 bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer shadow-xs"
-        >
-          <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <span>Lock Screen</span>
-        </button>
-
-        <button
-          @click="logoutMutation.mutate()"
-          :disabled="logoutMutation.isPending.value"
-          class="flex items-center gap-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer shadow-xs"
-        >
-          <span>{{ logoutMutation.isPending.value ? 'Signing out...' : 'Sign out' }}</span>
-        </button>
-      </div>
-    </div>
+  <div class="app-container">
+    <DashboardHeader
+      title="Host Management Console"
+      badge-text="Host Portal"
+      badge-color="primary"
+      :subtitle="`Welcome back, ${authStore.user?.name ?? 'Host'} — Manage your property listings, reservations, and payouts.`"
+    />
 
     <!-- Host Metrics Grid -->
-    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="p-5 bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Active Listings</span>
-        <div class="mt-2 flex items-center justify-between">
-          <span class="text-xl font-bold text-zinc-900">0</span>
-          <span class="p-2 rounded-lg bg-zinc-100 text-zinc-600">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-          </span>
-        </div>
-      </div>
+    <v-row class="mt-6" dense>
+      <v-col cols="12" sm="6" lg="3">
+        <MetricCard
+          title="Active Listings"
+          value="0"
+          icon="mdi-home-outline"
+          icon-color="primary"
+        />
+      </v-col>
 
-      <div class="p-5 bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Total Bookings</span>
-        <div class="mt-2 flex items-center justify-between">
-          <span class="text-xl font-bold text-zinc-900">0</span>
-          <span class="p-2 rounded-lg bg-zinc-100 text-zinc-600">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-          </span>
-        </div>
-      </div>
+      <v-col cols="12" sm="6" lg="3">
+        <MetricCard
+          title="Total Bookings"
+          value="0"
+          icon="mdi-calendar-check-outline"
+          icon-color="info"
+        />
+      </v-col>
 
-      <div class="p-5 bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Estimated Revenue</span>
-        <div class="mt-2 flex items-center justify-between">
-          <span class="text-xl font-bold text-zinc-900 font-mono">₹0.00</span>
-          <span class="p-2 rounded-lg bg-emerald-50 text-emerald-700">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          </span>
-        </div>
-      </div>
+      <v-col cols="12" sm="6" lg="3">
+        <MetricCard
+          title="Estimated Revenue"
+          value="₹0.00"
+          icon="mdi-currency-inr"
+          icon-color="success"
+          mono
+        />
+      </v-col>
 
-      <div class="p-5 bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Registered Mobile</span>
-        <div class="mt-2 flex items-center justify-between">
-          <span class="text-sm font-bold text-zinc-900 font-mono">+91 {{ authStore.user?.mobile ?? '' }}</span>
-          <span class="p-2 rounded-lg bg-zinc-100 text-zinc-600">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-          </span>
-        </div>
-      </div>
-    </div>
+      <v-col cols="12" sm="6" lg="3">
+        <MetricCard
+          title="Registered Mobile"
+          :value="`+91 ${authStore.user?.mobile ?? ''}`"
+          icon="mdi-phone-outline"
+          icon-color="warning"
+          mono
+        />
+      </v-col>
+    </v-row>
 
     <!-- Properties Scaffolding Placeholder -->
-    <div class="mt-8 p-8 bg-white rounded-2xl border border-zinc-200 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-zinc-100 border border-zinc-200 flex items-center justify-center mx-auto text-zinc-700 mb-3">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          <polyline points="9 22 9 12 15 12 15 22" />
-        </svg>
+    <v-card class="mt-8 text-center pa-8 placeholder-card" border>
+      <div class="placeholder-icon-badge mx-auto mb-3">
+        <v-icon icon="mdi-home-plus-outline" color="primary" size="24" />
       </div>
-      <h3 class="text-base font-bold text-zinc-900">No properties listed yet</h3>
-      <p class="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
+      <h3 class="placeholder-title">No properties listed yet</h3>
+      <p class="placeholder-subtitle">
         Your host account is verified. Once the backend properties module is connected, you can publish stays from here.
       </p>
-    </div>
+    </v-card>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useAuthStore } from '../stores/auth.store';
-import { useAuthMutations } from '../composables/useAuthMutations';
+import DashboardHeader from '../components/common/DashboardHeader.vue';
+import MetricCard from '../components/common/MetricCard.vue';
 
 const authStore = useAuthStore();
-const { logoutMutation } = useAuthMutations();
 </script>
+
+<style scoped>
+.placeholder-card {
+  border-radius: var(--theme-radius-xl) !important;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  background-color: var(--theme-surface) !important;
+  box-shadow: var(--theme-shadow-sm) !important;
+}
+
+.placeholder-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--theme-radius-md);
+  background-color: rgba(79, 70, 229, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--theme-text-primary);
+  margin: 0;
+}
+
+.placeholder-subtitle {
+  font-size: 0.85rem;
+  color: var(--theme-text-secondary);
+  margin-top: 0.35rem;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.45;
+}
+</style>

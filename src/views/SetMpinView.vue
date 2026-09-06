@@ -5,13 +5,10 @@
     center
   >
     <template #icon>
-      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-      </svg>
+      <v-icon icon="mdi-numeric-4-box-multiple-outline" color="white" size="22" />
     </template>
 
-    <form @submit.prevent="handleSetMpin" class="mt-4 space-y-5">
+    <form @submit.prevent="handleSetMpin" class="auth-form">
       <PinInput
         v-model="mpin"
         label="Create New PIN"
@@ -78,3 +75,12 @@ async function handleSetMpin() {
   }
 }
 </script>
+
+<style scoped>
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+</style>

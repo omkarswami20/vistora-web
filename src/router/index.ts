@@ -72,29 +72,29 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach((to) => {
   const authStore = useAuthStore();
   const userRole = authStore.user?.role;
 
   // 1. Unauthenticated users trying to access protected routes
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return next('/login');
+    return '/login';
   }
 
   // 2. Already authenticated users trying to visit /login or /register
   if (to.meta.guestOnly && authStore.isAuthenticated) {
-    return next(getRoleHomeRoute(userRole));
+    return getRoleHomeRoute(userRole);
   }
 
   // 3. RBAC Route Guard: Check if role has access to the target route
   if (to.meta.allowedRoles && Array.isArray(to.meta.allowedRoles)) {
     if (!userRole || !to.meta.allowedRoles.includes(userRole)) {
       // Unauthorized: Redirect to their own role's home route
-      return next(getRoleHomeRoute(userRole));
+      return getRoleHomeRoute(userRole);
     }
   }
 
-  next();
+  return true;
 });
 
 export default router;

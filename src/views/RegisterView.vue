@@ -4,15 +4,10 @@
     subtitle="Join Vistora to browse stays or list your properties."
   >
     <template #icon>
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <line x1="19" y1="8" x2="19" y2="14" />
-        <line x1="22" y1="11" x2="16" y2="11" />
-      </svg>
+      <v-icon icon="mdi-account-plus-outline" color="white" size="22" />
     </template>
 
-    <form @submit.prevent="handleRegister" class="space-y-4">
+    <form @submit.prevent="handleRegister" class="auth-form">
       <AppInput
         v-model="form.name"
         label="Legal Full Name"
@@ -39,42 +34,38 @@
         required
       />
 
-      <div>
-        <label class="block text-xs font-medium text-zinc-700 mb-2">Account Type</label>
-        <div class="grid grid-cols-2 gap-3">
-          <label
-            :class="[
-              'flex flex-col p-3.5 border rounded-xl cursor-pointer transition-all',
-              form.role === 'GUEST' ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-            ]"
+      <div class="role-section">
+        <label class="role-label">Account Type</label>
+        <div class="role-grid">
+          <div
+            :class="['role-card', { active: form.role === 'GUEST' }]"
+            @click="form.role = 'GUEST'"
           >
-            <input type="radio" value="GUEST" v-model="form.role" class="sr-only" />
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-semibold">Guest</span>
-              <svg class="w-4 h-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-              </svg>
+            <div class="role-card-header">
+              <span class="role-name">Guest</span>
+              <v-icon
+                :icon="form.role === 'GUEST' ? 'mdi-check-circle' : 'mdi-bag-personal-outline'"
+                :color="form.role === 'GUEST' ? 'primary' : 'secondary'"
+                size="18"
+              />
             </div>
-            <span class="text-[11px] opacity-70 leading-tight">Explore & book stays</span>
-          </label>
+            <span class="role-desc">Explore & book stays</span>
+          </div>
 
-          <label
-            :class="[
-              'flex flex-col p-3.5 border rounded-xl cursor-pointer transition-all',
-              form.role === 'HOST' ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-            ]"
+          <div
+            :class="['role-card', { active: form.role === 'HOST' }]"
+            @click="form.role = 'HOST'"
           >
-            <input type="radio" value="HOST" v-model="form.role" class="sr-only" />
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-semibold">Host</span>
-              <svg class="w-4 h-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
+            <div class="role-card-header">
+              <span class="role-name">Host</span>
+              <v-icon
+                :icon="form.role === 'HOST' ? 'mdi-check-circle' : 'mdi-home-city-outline'"
+                :color="form.role === 'HOST' ? 'primary' : 'secondary'"
+                size="18"
+              />
             </div>
-            <span class="text-[11px] opacity-70 leading-tight">List & manage stays</span>
-          </label>
+            <span class="role-desc">List & manage stays</span>
+          </div>
         </div>
       </div>
 
@@ -88,12 +79,12 @@
     </form>
 
     <template #footer>
-      <p class="text-xs text-zinc-500">
-        Already have an account?
-        <router-link to="/login" class="text-zinc-900 font-semibold hover:underline">
+      <div class="footer-text">
+        <span>Already have an account? </span>
+        <router-link to="/login" class="link-bold">
           Log in
         </router-link>
-      </p>
+      </div>
     </template>
   </AuthCard>
 </template>
@@ -130,3 +121,83 @@ async function handleRegister() {
   }
 }
 </script>
+
+<style scoped>
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.role-section {
+  width: 100%;
+}
+
+.role-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--theme-text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.role-card {
+  padding: 0.95rem;
+  border: 1.5px solid var(--theme-border);
+  border-radius: var(--theme-radius-md);
+  background-color: var(--theme-surface);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.role-card:hover {
+  border-color: var(--theme-border-focus);
+  transform: translateY(-1px);
+}
+
+.role-card.active {
+  border-color: var(--theme-primary);
+  background-color: rgba(79, 70, 229, 0.04);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.role-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.role-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--theme-text-primary);
+}
+
+.role-card.active .role-name {
+  color: var(--theme-primary);
+}
+
+.role-desc {
+  font-size: 0.725rem;
+  color: var(--theme-text-secondary);
+}
+
+.footer-text {
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary);
+}
+
+.link-bold {
+  color: var(--theme-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+</style>

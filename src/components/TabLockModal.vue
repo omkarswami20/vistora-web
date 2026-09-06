@@ -1,18 +1,16 @@
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white p-7 text-center shadow-2xl border border-zinc-200">
-      <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-900 mb-3.5">
-        <svg class="w-5 h-5 text-zinc-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
+  <v-dialog :model-value="true" persistent max-width="380">
+    <v-card class="lock-modal-card text-center pa-6">
+      <v-avatar color="surface-variant" rounded="lg" size="44" class="mx-auto mb-3">
+        <v-icon icon="mdi-lock-outline" color="primary" size="22" />
+      </v-avatar>
 
-      <h2 class="text-base font-bold text-zinc-900 tracking-tight">Session Suspended</h2>
-      <p class="text-xs text-zinc-500 mt-1 max-w-xs mx-auto">
+      <h2 class="lock-title">Session Suspended</h2>
+      <p class="lock-subtitle">
         Tab visibility changed. Enter your 4-digit MPIN to restore screen access.
       </p>
 
-      <form @submit.prevent="handleUnlock" class="mt-6 space-y-4">
+      <form @submit.prevent="handleUnlock" class="lock-form">
         <PinInput
           v-model="mpin"
           :length="4"
@@ -29,15 +27,17 @@
         />
       </form>
 
-      <button
-        type="button"
+      <v-btn
+        variant="plain"
+        size="x-small"
+        color="secondary"
+        class="text-none mt-3"
         @click="handleLogout"
-        class="mt-4 text-[11px] text-zinc-400 hover:text-red-600 underline cursor-pointer transition"
       >
         Sign out completely
-      </button>
-    </div>
-  </div>
+      </v-btn>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup lang="ts">
@@ -70,3 +70,32 @@ function handleLogout() {
   logoutMutation.mutate();
 }
 </script>
+
+<style scoped>
+.lock-modal-card {
+  border-radius: var(--theme-radius-lg) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: var(--theme-shadow-modal) !important;
+}
+
+.lock-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--theme-text-primary);
+  margin: 0;
+}
+
+.lock-subtitle {
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary);
+  margin-top: 0.375rem;
+  margin-bottom: 1.25rem;
+}
+
+.lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+</style>

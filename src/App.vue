@@ -1,13 +1,13 @@
 <template>
-  <div class="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col font-sans antialiased selection:bg-zinc-900 selection:text-white">
+  <v-app class="app-root">
     <Navbar />
-    <main class="flex-1">
+    <v-main>
       <router-view />
-    </main>
+    </v-main>
 
     <!-- Global Tab-Lock MPIN Overlay -->
     <TabLockModal v-if="authStore.isLocked" />
-  </div>
+  </v-app>
 </template>
 
 <script setup lang="ts">
@@ -21,3 +21,10 @@ const authStore = useAuthStore();
 // Attach tab-lock visibility event listener globally
 useTabLock();
 </script>
+
+<style scoped>
+.app-root {
+  background-color: var(--theme-bg) !important;
+  min-height: 100vh;
+}
+</style>

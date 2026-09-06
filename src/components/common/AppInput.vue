@@ -1,48 +1,38 @@
 <template>
-  <div class="w-full">
-    <label v-if="Boolean(label)" class="block text-xs font-medium text-zinc-700 mb-1.5">
-      {{ label ?? '' }}
-      <span v-if="Boolean(required)" class="text-red-500">*</span>
+  <div class="app-input-wrapper">
+    <label v-if="Boolean(label)" class="app-input-label">
+      {{ label }}
+      <span v-if="Boolean(required)" class="text-error">*</span>
     </label>
 
-    <div
-      :class="[
-        'relative rounded-xl border bg-white transition-all flex items-center',
-        hasError
-          ? 'border-red-300 focus-within:border-red-600 focus-within:ring-1 focus-within:ring-red-600'
-          : 'border-zinc-300 focus-within:border-zinc-900 focus-within:ring-1 focus-within:ring-zinc-900'
-      ]"
+    <v-text-field
+      :model-value="modelValue ?? ''"
+      :type="type ?? 'text'"
+      :placeholder="placeholder ?? ''"
+      :prefix="prefix"
+      :maxlength="maxlength"
+      :required="Boolean(required)"
+      :autofocus="Boolean(autofocus)"
+      :error-messages="error ? [error] : []"
+      variant="outlined"
+      density="comfortable"
+      rounded="lg"
+      color="primary"
+      class="app-text-field"
+      @update:model-value="(val) => emit('update:modelValue', val)"
     >
-      <!-- Prefix Slot or Static String -->
-      <span
-        v-if="Boolean(prefix)"
-        class="pl-3.5 pr-2.5 my-2 text-zinc-400 font-medium text-xs border-r border-zinc-200 select-none shrink-0"
-      >
-        {{ prefix ?? '' }}
-      </span>
-
-      <input
-        :type="type ?? 'text'"
-        :value="modelValue ?? ''"
-        :placeholder="placeholder ?? ''"
-        :maxlength="maxlength"
-        :required="Boolean(required)"
-        :autofocus="Boolean(autofocus)"
-        class="w-full px-3.5 py-2.5 text-sm text-zinc-900 font-medium tracking-wide bg-transparent focus:outline-none placeholder:text-zinc-400"
-        @input="handleInput"
-      />
-    </div>
-
-    <p v-if="Boolean(error)" class="text-[11px] text-red-600 mt-1 font-medium">
-      {{ error ?? '' }}
-    </p>
+      <template #prepend-inner v-if="$slots['prepend-inner']">
+        <slot name="prepend-inner" />
+      </template>
+      <template #append-inner v-if="$slots['append-inner']">
+        <slot name="append-inner" />
+      </template>
+    </v-text-field>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-
-const props = withDefaults(
+withDefaults(
   defineProps<{
     modelValue?: string | number | null;
     label?: string;
@@ -69,11 +59,43 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
-
-const hasError = computed(() => Boolean(props.error));
-
-function handleInput(event: Event) {
-  const target = event?.target as HTMLInputElement | null;
-  emit('update:modelValue', target?.value ?? '');
-}
 </script>
+
+<style scoped>
+.app-input-wrapper {
+  width: 100%;
+}
+
+.app-input-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--theme-text-primary);
+  margin-bottom: 0.375rem;
+}
+
+.text-error {
+  color: var(--theme-error);
+  font-weight: 700;
+}
+
+:deep(.v-field) {
+  border-radius: var(--theme-radius-md) !important;
+  background-color: var(--theme-surface) !important;
+  transition: all 0.2s ease !important;
+  box-shadow: var(--theme-shadow-xs) !important;
+}
+
+:deep(.v-field--focused) {
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+}
+
+:deep(.v-field__outline) {
+  color: var(--theme-border) !important;
+}
+
+:deep(.v-field--focused .v-field__outline) {
+  color: var(--theme-primary) !important;
+}
+</style>

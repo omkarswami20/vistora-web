@@ -4,7 +4,7 @@
     :subtitle="step === 'MOBILE' ? 'Enter your mobile number to access your account.' : `Enter the 6-digit security code sent to +91 ${mobile ?? ''}.`"
   >
     <!-- Step 1: Mobile Input -->
-    <form v-if="step === 'MOBILE'" @submit.prevent="handleRequestOtp" class="space-y-4">
+    <form v-if="step === 'MOBILE'" @submit.prevent="handleRequestOtp" class="auth-form">
       <AppInput
         v-model="mobile"
         label="Mobile Number"
@@ -26,11 +26,11 @@
     </form>
 
     <!-- Step 2: OTP Input -->
-    <form v-else @submit.prevent="handleVerifyOtp" class="space-y-5">
-      <div class="px-1 text-center">
-        <label class="block text-xs font-medium text-zinc-700 mb-2">6-Digit Security Code</label>
+    <form v-else @submit.prevent="handleVerifyOtp" class="auth-form">
+      <div class="otp-container">
         <PinInput
           v-model="otp"
+          label="6-Digit Security Code"
           :length="6"
           autofocus
         />
@@ -45,33 +45,37 @@
         text="Verify & Continue"
       />
 
-      <div class="flex items-center justify-between text-xs pt-1 px-1">
-        <button
-          type="button"
+      <div class="form-actions">
+        <v-btn
+          variant="plain"
+          size="x-small"
+          color="secondary"
+          class="text-none px-0"
           @click="resetStep"
-          class="text-zinc-500 hover:text-zinc-900 cursor-pointer transition"
         >
           ← Edit mobile number
-        </button>
+        </v-btn>
 
-        <button
-          type="button"
-          @click="handleResendOtp"
+        <v-btn
+          variant="plain"
+          size="x-small"
+          color="primary"
+          class="text-none px-0 font-weight-medium"
           :disabled="requestOtpMutation.isPending.value"
-          class="text-zinc-600 hover:text-zinc-900 font-medium cursor-pointer transition disabled:opacity-50"
+          @click="handleResendOtp"
         >
           Resend code
-        </button>
+        </v-btn>
       </div>
     </form>
 
     <template #footer>
-      <p class="text-xs text-zinc-500">
-        New to Vistora?
-        <router-link to="/register" class="text-zinc-900 font-semibold hover:underline">
+      <div class="footer-text">
+        <span>New to Vistora? </span>
+        <router-link to="/register" class="link-bold">
           Create an account
         </router-link>
-      </p>
+      </div>
     </template>
   </AuthCard>
 </template>
@@ -130,3 +134,34 @@ async function handleVerifyOtp() {
   }
 }
 </script>
+
+<style scoped>
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.otp-container {
+  display: flex;
+  justify-content: center;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.25rem;
+}
+
+.footer-text {
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary);
+}
+
+.link-bold {
+  color: var(--theme-text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+</style>

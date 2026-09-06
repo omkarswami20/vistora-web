@@ -1,28 +1,26 @@
 <template>
-  <button
+  <v-btn
     :type="type ?? 'button'"
-    :disabled="Boolean(disabled) || Boolean(loading)"
-    :class="[
-      'w-full font-medium text-xs rounded-xl py-2.5 px-4 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed',
-      variantClasses
-    ]"
-    @click="(e) => $emit('click', e)"
+    :disabled="Boolean(disabled)"
+    :loading="Boolean(loading)"
+    :variant="buttonVariant"
+    :block="block"
+    :size="size"
+    :class="['app-btn', `app-btn-${variant}`, 'font-weight-semibold', 'text-none']"
+    @click="(e: MouseEvent) => $emit('click', e)"
   >
-    <!-- Loading Spinner -->
-    <svg
-      v-if="Boolean(loading)"
-      class="animate-spin w-3.5 h-3.5"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-    </svg>
+    <template #prepend v-if="$slots.prepend">
+      <slot name="prepend" />
+    </template>
 
     <slot>
       <span>{{ text ?? 'Submit' }}</span>
     </slot>
-  </button>
+
+    <template #append v-if="$slots.append">
+      <slot name="append" />
+    </template>
+  </v-btn>
 </template>
 
 <script setup lang="ts">
@@ -35,6 +33,8 @@ const props = withDefaults(
     disabled?: boolean;
     text?: string;
     variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+    block?: boolean;
+    size?: 'small' | 'default' | 'large';
   }>(),
   {
     type: 'button',
@@ -42,6 +42,8 @@ const props = withDefaults(
     disabled: false,
     text: '',
     variant: 'primary',
+    block: true,
+    size: 'default',
   }
 );
 
@@ -49,17 +51,87 @@ defineEmits<{
   (e: 'click', event: MouseEvent): void;
 }>();
 
-const variantClasses = computed(() => {
-  switch (props.variant ?? 'primary') {
+const buttonVariant = computed(() => {
+  switch (props.variant) {
     case 'secondary':
-      return 'bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-200';
-    case 'danger':
-      return 'bg-red-600 hover:bg-red-700 text-white';
+      return 'outlined' as const;
     case 'ghost':
-      return 'bg-transparent hover:bg-zinc-100 text-zinc-600 border-none shadow-none';
+      return 'text' as const;
+    case 'danger':
     case 'primary':
     default:
-      return 'bg-zinc-950 hover:bg-zinc-800 text-white';
+      return 'flat' as const;
   }
 });
 </script>
+
+<style scoped>
+.app-btn {
+  letter-spacing: -0.01em;
+  border-radius: var(--theme-radius-md) !important;
+  font-size: 0.875rem !important;
+  padding: 0.65rem 1.25rem !important;
+  height: auto !important;
+  min-height: 42px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Primary Variant (Modern Gradient + Subtle Glow) */
+.app-btn-primary {
+  background: var(--theme-gradient-primary) !important;
+  color: #ffffff !important;
+  box-shadow: var(--theme-shadow-btn-primary) !important;
+}
+
+.app-btn-primary:hover:not(:disabled) {
+  background: var(--theme-gradient-primary-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px 0 rgba(79, 70, 229, 0.42) !important;
+}
+
+.app-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Secondary Variant */
+.app-btn-secondary {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text-primary) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: var(--theme-shadow-xs) !important;
+}
+
+.app-btn-secondary:hover:not(:disabled) {
+  background-color: var(--theme-surface-subtle) !important;
+  border-color: var(--theme-border-focus) !important;
+  transform: translateY(-1px);
+}
+
+/* Danger Variant */
+.app-btn-danger {
+  background: var(--theme-gradient-danger) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px 0 rgba(244, 63, 94, 0.3) !important;
+}
+
+.app-btn-danger:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px 0 rgba(244, 63, 94, 0.4) !important;
+}
+
+/* Ghost Variant */
+.app-btn-ghost {
+  color: var(--theme-text-secondary) !important;
+}
+
+.app-btn-ghost:hover:not(:disabled) {
+  background-color: var(--theme-surface-subtle) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+.app-btn:disabled {
+  opacity: 0.55 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+</style>

@@ -1,1 +1,105 @@
-@import "tailwindcss";
+/**
+ * Global Styles & Theme Variables
+ * Corresponds directly to src/theme.ts
+ */
+
+:root {
+  /* Brand Accents */
+  --theme-primary: #4f46e5;
+  --theme-primary-hover: #4338ca;
+  --theme-primary-light: #6366f1;
+  --theme-primary-dark: #3730a3;
+  --theme-primary-glow: rgba(79, 70, 229, 0.25);
+  --theme-accent: #8b5cf6;
+  --theme-accent-light: #a78bfa;
+
+  /* Surfaces & Canvas */
+  --theme-bg: #f8fafc;
+  --theme-surface: #ffffff;
+  --theme-surface-subtle: #f1f5f9;
+  --theme-surface-hover: #f8fafc;
+
+  /* Typography & Neutrals */
+  --theme-text-primary: #0f172a;
+  --theme-text-secondary: #475569;
+  --theme-text-muted: #94a3b8;
+
+  /* Borders */
+  --theme-border: #e2e8f0;
+  --theme-border-light: #f1f5f9;
+  --theme-border-focus: #818cf8;
+
+  /* Status Colors */
+  --theme-success: #10b981;
+  --theme-success-bg: #ecfdf5;
+  --theme-error: #f43f5e;
+  --theme-error-bg: #fff1f2;
+  --theme-warning: #f59e0b;
+  --theme-warning-bg: #fffbeb;
+  --theme-info: #0ea5e9;
+  --theme-info-bg: #f0f9ff;
+
+  /* Geometry & Radii */
+  --theme-radius-xs: 6px;
+  --theme-radius-sm: 10px;
+  --theme-radius-md: 14px;
+  --theme-radius-lg: 18px;
+  --theme-radius-xl: 24px;
+  --theme-radius-full: 9999px;
+
+  /* Elevations & Shadows */
+  --theme-shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --theme-shadow-sm: 0 2px 4px 0 rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+  --theme-shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.03), 0 20px 32px -4px rgba(15, 23, 42, 0.06);
+  --theme-shadow-card-hover: 0 10px 20px -3px rgba(15, 23, 42, 0.05), 0 24px 44px -6px rgba(15, 23, 42, 0.09);
+  --theme-shadow-modal: 0 25px 50px -12px rgba(15, 23, 42, 0.2);
+  --theme-shadow-btn-primary: 0 4px 14px 0 rgba(79, 70, 229, 0.32);
+
+  /* Gradients */
+  --theme-gradient-primary: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  --theme-gradient-primary-hover: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  --theme-gradient-brand: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+  --theme-gradient-danger: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+
+  /* Typography */
+  --theme-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--theme-font-family);
+  background-color: var(--theme-bg);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.04) 0px, transparent 45%),
+    radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.04) 0px, transparent 45%);
+  background-attachment: fixed;
+  color: var(--theme-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Common Layout Utilities */
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem;
+}
+
+.text-muted {
+  color: var(--theme-text-secondary) !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

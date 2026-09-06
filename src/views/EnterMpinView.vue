@@ -5,12 +5,10 @@
     center
   >
     <template #icon>
-      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-      </svg>
+      <v-icon icon="mdi-shield-lock-outline" color="white" size="22" />
     </template>
 
-    <form @submit.prevent="handleVerifyMpin" class="mt-4 space-y-5">
+    <form @submit.prevent="handleVerifyMpin" class="auth-form">
       <PinInput
         v-model="mpin"
         :length="4"
@@ -30,7 +28,7 @@
     <template #footer>
       <router-link
         to="/login"
-        class="text-xs text-zinc-400 hover:text-zinc-600 transition"
+        class="cancel-link"
       >
         Cancel and return to sign in
       </router-link>
@@ -73,3 +71,22 @@ async function handleVerifyMpin() {
   }
 }
 </script>
+
+<style scoped>
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.cancel-link {
+  font-size: 0.75rem;
+  color: var(--theme-text-secondary);
+  transition: color 0.15s ease;
+}
+
+.cancel-link:hover {
+  color: var(--theme-text-primary);
+}
+</style>
