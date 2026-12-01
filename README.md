@@ -1,5 +1,54 @@
-# Vue 3 + TypeScript + Vite
+# Vistora — Frontend (Auth)
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+React + TypeScript + Vite + Tailwind v4 frontend implementing the OTP + MPIN auth flow from `frontendauth.md`, using **Redux Toolkit + RTK Query** for API integration and session state.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Setup
+
+```bash
+npm install
+npm run dev
+```
+
+Runs on `http://localhost:5173` and expects the backend at `http://localhost:5000` (see `src/store/authApi.ts` to change).
+
+## What's wired up
+
+- `POST /auth/register` — `useRegisterMutation` in `src/pages/RegisterPage.tsx`
+- `POST /auth/otp/request` + `POST /auth/otp/verify` — `useRequestOtpMutation` / `useVerifyOtpMutation` in `src/pages/LoginFlowPage.tsx`
+- `POST /auth/mpin/set` / `POST /auth/mpin/verify` — same page, driven by the `status` field in the OTP-verify response
+- `POST /auth/refresh` — `baseQueryWithReauth` in `src/store/authApi.ts`: on a 401 it acquires a mutex, refreshes once, replays the failed query, and queues any concurrent requests behind it. Refresh tokens are **single-use**: the response carries a new refresh token and both tokens are saved (`setTokens`). See "Backend contract" below.
+- `POST /auth/mpin/unlock` — `src/components/auth/TabLockOverlay.tsx`, triggered by `src/hooks/useTabLock.ts` (Page Visibility API, admin exempt)
+- `POST /auth/logout` — `useLogoutMutation`, called from `DashboardShell` and `TabLockOverlay`
+
+## Structure
+
+```
+src/
+├── store/
+│   ├── index.ts        configureStore (auth slice + authApi reducer)
+│   ├── authSlice.ts     user / tokens / isLocked, synced to localStorage
+│   ├── authApi.ts       RTK Query endpoints + baseQueryWithReauth (silent refresh)
+│   └── hooks.ts          typed useAppDispatch / useAppSelector
+├── hooks/                useTabLock
+├── components/           AuthShell, CodeInput, TabLockOverlay, ProtectedRoute, DashboardShell
+├── pages/                RegisterPage, LoginFlowPage, GuestDashboard, HostDashboard, AdminDashboard
+```
+
+## Backend contract (Fastify API)
+
+The backend (`O:\projects\VistoraServer`, Fastify 5) behaves like this, and the frontend depends on it:
+
+- **Refresh tokens are single-use.** Every `/auth/refresh` returns a new `accessToken` **and** `refreshToken`; the old refresh token is dead. If a used token is sent again the backend assumes theft and revokes **all** of that user's sessions. That is why `setTokens` stores both tokens.
+- **Several tabs share one `localStorage`.** A tab that keeps a stale refresh token would replay it and log everyone out. `syncFromStorage` (driven by the `storage` event in `src/store/index.ts`, and before every refresh) keeps all tabs on the newest tokens, and logging out in one tab logs out all of them.
+- **Errors** are `{ message }` or, for validation, `{ message: 'Validation failed', errors: [{ field, message }] }`; the pages already show `errors[0].message ?? message`. Rate-limited auth calls return `429`.
+- **CORS** only allows origins listed in the backend's `CLIENT_URL` (plus `http://localhost:5173` in development). In development the Vite proxy (`/api` -> `localhost:5000`) is used. For a deployed frontend, set `VITE_API_URL` at build time **and** add the frontend's origin to `CLIENT_URL` on the backend.
+- After the backend upgrade, sessions created earlier are invalid. The first request fails to refresh and the app sends the user back to `/login` (expected, once).
+- API docs: `http://localhost:5000/docs` (Swagger UI).
+
+## Notes / assumptions
+
+- Dev OTPs (`999999` guest, `118899` host, `55555` admin) aren't hardcoded in the UI — the OTP screen just tells you to check the backend terminal, matching the "DEV-ONLY" note in the PRD.
+- Tokens are kept in `localStorage`, mirrored into the `auth` slice on load. If you'd rather move to httpOnly cookies later, that only touches `authSlice.ts` and `authApi.ts`.
+- Guest/Host/Admin dashboards are placeholders — swap in property/booking screens (with their own RTK Query `createApi` slices) as those backend modules land.
+- Admin has no MPIN and no tab-lock, per the PRD's explicit call-out.
+- The PRD (Section 18) actually specifies TanStack Query and explicitly drops RTK Query/Redux to avoid store boilerplate — this build uses RTK Query instead per direct request, so the README's stack note in the PRD is now out of date relative to this implementation. Worth a one-line mention if you're asked about it in an interview.

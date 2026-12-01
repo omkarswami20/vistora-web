@@ -17,15 +17,6 @@ export interface RegisterPayload {
   role: 'GUEST' | 'HOST';
 }
 
-export interface OtpRequestPayload {
-  mobile: string;
-}
-
-export interface OtpVerifyPayload {
-  mobile: string;
-  otp: string;
-}
-
 export interface OtpVerifyResponse {
   message: string;
   status?: 'SET_MPIN_REQUIRED' | 'ENTER_MPIN';
@@ -36,15 +27,14 @@ export interface OtpVerifyResponse {
   refreshToken?: string;
 }
 
-export interface MpinPayload {
-  mobile: string;
-  otpTicket: string;
-  mpin: string;
-}
-
 export interface AuthSuccessResponse {
   message: string;
   user: User;
   accessToken: string;
   refreshToken: string;
+}
+
+export interface ApiErrorShape {
+  message: string;
+  errors?: { field: string; message: string }[];
 }
