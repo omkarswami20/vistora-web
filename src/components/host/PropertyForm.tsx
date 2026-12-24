@@ -1,0 +1,159 @@
+import { useState, type FormEvent } from 'react';
+import {
+  useCreatePropertyMutation,
+  useGenerateDescriptionMutation,
+  useGetAmenitiesQuery,
+} from '../../store/propertyApi';
+import type { ApiErrorShape } from '../../types/auth.types';
+
+const inputClass =
+  'mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brass';
+
+const emptyForm = {
+  title: '',
+  location: '',
+  price: '',
+  guests: '2',
+  highlights: '',
+  description: '',
+};
+
+function errorMessage(error: unknown): string {
+  const data = (error as { data?: ApiErrorShape }).data;
+  return data?.errors?.[0]?.message ?? data?.message ?? 'Something went wrong. Please try again.';
+}
+
+export function PropertyForm() {
+  const [form, setForm] = useState(emptyForm);
+  const [amenityIds, setAmenityIds] = useState<number[]>([]);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { data } = useGetAmenitiesQuery();
+  const amenities = data?.amenities ?? [];
+  const [generate, { isLoading: isGenerating }] = useGenerateDescriptionMutation();
+  const [createProperty, { isLoading: isSaving }] = useCreatePropertyMutation();
+
+  const field = (name: keyof typeof emptyForm) => ({
+    value: form[name],
+    onChange: (e: { target: { value: string } }) =>
+      setForm((current) => ({ ...current, [name]: e.target.value })),
+  });
+
+  const canGenerate = form.title.trim().length >= 3 && form.location.trim().length >= 2;
+
+  const handleGenerate = async () => {
+    setMessage(null);
+    try {
+      const { description } = await generate({
+        title: form.title,
+        location: form.location,
+        max_guests: Number(form.guests) || undefined,
+        amenities: amenities.filter((a) => amenityIds.includes(a.id)).map((a) => a.name),
+        highlights: form.highlights.trim() || undefined,
+      }).unwrap();
+      setForm((current) => ({ ...current, description }));
+    } catch (error) {
+      setMessage({ text: errorMessage(error), isError: true });
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await createProperty({
+        title: form.title,
+        location: form.location,
+        price_per_night: Number(form.price),
+        max_guests: Number(form.guests),
+        description: form.description.trim() || undefined,
+        amenity_ids: amenityIds,
+      }).unwrap();
+      setForm(emptyForm);
+      setAmenityIds([]);
+      setMessage({ text: 'Property listed.', isError: false });
+    } catch (error) {
+      setMessage({ text: errorMessage(error), isError: true });
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 rounded-xl border border-line bg-card p-5">
+      <h2 className="font-display text-lg font-semibold text-ink">List a property</h2>
+
+      <label className="block text-sm text-ink-soft">
+        Title
+        <input {...field('title')} required minLength={3} maxLength={150} className={inputClass} />
+      </label>
+      <label className="block text-sm text-ink-soft">
+        Location
+        <input {...field('location')} required minLength={2} maxLength={150} className={inputClass} />
+      </label>
+
+      <div className="grid grid-cols-2 gap-4">
+        <label className="block text-sm text-ink-soft">
+          Price per night (₹)
+          <input {...field('price')} required type="number" min="1" step="any" className={inputClass} />
+        </label>
+        <label className="block text-sm text-ink-soft">
+          Max guests
+          <input {...field('guests')} required type="number" min="1" max="100" className={inputClass} />
+        </label>
+      </div>
+
+      <fieldset className="text-sm text-ink-soft">
+        <legend>Amenities</legend>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+          {amenities.map((a) => (
+            <label key={a.id} className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={amenityIds.includes(a.id)}
+                onChange={(e) =>
+                  setAmenityIds((ids) => (e.target.checked ? [...ids, a.id] : ids.filter((id) => id !== a.id)))
+                }
+              />
+              {a.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="block text-sm text-ink-soft">
+        Highlights for the AI (optional)
+        <input {...field('highlights')} maxLength={500} placeholder="e.g. 2 bedrooms, quiet street" className={inputClass} />
+      </label>
+
+      <div>
+        <div className="flex items-center justify-between">
+          <label htmlFor="description" className="text-sm text-ink-soft">
+            Description
+          </label>
+          <button
+            type="button"
+            onClick={() => void handleGenerate()}
+            disabled={!canGenerate || isGenerating}
+            className="rounded-lg border border-brass px-3 py-1.5 text-sm font-medium text-brass-dark disabled:opacity-50"
+          >
+            {isGenerating ? 'Writing…' : 'Generate with AI'}
+          </button>
+        </div>
+        <textarea id="description" {...field('description')} rows={6} maxLength={2000} className={inputClass} />
+        <p className="mt-1 text-xs text-ink-soft">AI drafts can be wrong. Check the text before saving.</p>
+      </div>
+
+      {message && (
+        <p role="status" className={`text-sm ${message.isError ? 'text-error' : 'text-ink'}`}>
+          {message.text}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={isSaving}
+        className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-card disabled:opacity-50"
+      >
+        {isSaving ? 'Saving…' : 'Save listing'}
+      </button>
+    </form>
+  );
+}
