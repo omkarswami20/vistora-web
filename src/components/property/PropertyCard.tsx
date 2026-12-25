@@ -38,7 +38,7 @@ export function PropertyCard({ property, footer, search = '' }: { property: Prop
           <Icon name="pin" className="size-3.5 shrink-0" />
           <span className="truncate">{property.location}</span>
           <span aria-hidden="true">·</span>
-          <span className="shrink-0">{property.max_guests} guests</span>
+          <span className="shrink-0">{property.max_guests} people</span>
         </p>
         <p className="mt-1.5 text-sm"><span className="text-base font-bold">{formatPrice(property.price_per_night)}</span> <span className="text-ink-soft">/ night</span></p>
       </div>

@@ -15,7 +15,7 @@ import { apiError } from '../utils/apiError';
 type Tab = 'listings' | 'requests' | 'stays';
 
 export default function HostDashboard() {
-  usePageTitle('Host dashboard');
+  usePageTitle('Property owner');
   const user = useAppSelector((s) => s.auth.user);
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') ?? 'listings') as Tab;
@@ -34,10 +34,10 @@ export default function HostDashboard() {
     <AppLayout>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-brand">Host dashboard</p>
+          <p className="text-sm font-semibold text-brand">Property owner dashboard</p>
           <h1 className="text-3xl font-semibold">Welcome back, {user?.name.split(' ')[0]}</h1>
         </div>
-        <Link to="/host/new" className="btn-primary">+ New listing</Link>
+        <Link to="/owner/new" className="btn-primary">+ New listing</Link>
       </div>
 
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -56,7 +56,7 @@ export default function HostDashboard() {
         {tab === 'listings' && (
           <>
             {listings.isLoading && <GridSkeleton />}
-            {listings.data?.count === 0 && <EmptyState title="List your first place" text="Add photos, set a price and let AI draft the description." action={<Link to="/host/new" className="btn-primary">Create a listing</Link>} />}
+            {listings.data?.count === 0 && <EmptyState title="List your first place" text="Add photos, set a price and let AI draft the description." action={<Link to="/owner/new" className="btn-primary">Create a listing</Link>} />}
             {(listings.data?.count ?? 0) > 4 && <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search your listings" aria-label="Search your listings" className="input mb-6 max-w-sm" />}
             <div className={GRID}>
               {shown.map((p) => <PropertyCard key={p.id} property={p} footer={<ListingActions property={p} />} />)}

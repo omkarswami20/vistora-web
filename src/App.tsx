@@ -39,9 +39,9 @@ function AppShell() {
       <Route path="/login" element={<LoginFlowPage />} />
       <Route path="/trips" element={only('MEMBER', <TripsPage />)} />
       <Route path="/trips/:id" element={only('MEMBER', <TripPage />)} />
-      <Route path="/host" element={only('MEMBER', <HostDashboard />)} />
-      <Route path="/host/new" element={only('MEMBER', <NewListingPage />)} />
-      <Route path="/host/properties/:id/edit" element={only('MEMBER', <EditListingPage />)} />
+      <Route path="/owner" element={only('MEMBER', <HostDashboard />)} />
+      <Route path="/owner/new" element={only('MEMBER', <NewListingPage />)} />
+      <Route path="/owner/properties/:id/edit" element={only('MEMBER', <EditListingPage />)} />
       <Route path="/admin" element={only('ADMIN', <AdminDashboard />)} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

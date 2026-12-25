@@ -66,7 +66,7 @@ export function EmptyState({ title, text, action }: { title: string; text: strin
 }
 
 const STATUS: Record<BookingStatus, [string, string]> = {
-  PENDING: ['Awaiting host', 'bg-amber-50 text-amber-800'],
+  PENDING: ['Awaiting owner', 'bg-amber-50 text-amber-800'],
   CONFIRMED: ['Confirmed', 'bg-emerald-50 text-success'],
   REJECTED: ['Declined', 'bg-red-50 text-error'],
   CANCELLED: ['Cancelled', 'bg-stone-100 text-ink-soft'],

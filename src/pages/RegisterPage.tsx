@@ -35,7 +35,7 @@ export default function RegisterPage() {
     <AuthShell
       eyebrow="Create account"
       title="Join Vistora"
-      subtitle="One account to book stays and to host your own place."
+      subtitle="One account to book stays and to list your own property."
       footer={
         <>
           Already have an account?{' '}

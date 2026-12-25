@@ -10,7 +10,7 @@ export default function NewListingPage() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-3xl">
-        <PropertyForm onSaved={() => navigate('/host')} />
+        <PropertyForm onSaved={() => navigate('/owner')} />
       </div>
     </AppLayout>
   );

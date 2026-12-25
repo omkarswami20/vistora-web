@@ -28,8 +28,8 @@ export function BookingList({ bookings, as }: { bookings: Booking[]; as: 'GUEST'
                 <span className="text-xs text-ink-soft">Booking #{b.id}</span>
               </div>
               <h3 className="mt-2 truncate text-lg font-semibold"><Link to={`/properties/${b.property_id}`} className="hover:underline">{b.title}</Link></h3>
-              <p className="text-sm text-ink-soft">{formatDate(b.check_in)} to {formatDate(b.check_out)} · {nights} {nights > 1 ? 'nights' : 'night'} · {b.guests} {b.guests > 1 ? 'guests' : 'guest'}</p>
-              <p className="mt-1 text-sm">{as === 'GUEST' ? `Host: ${b.host_name}` : `Guest: ${b.guest_name}`}{phone && <> · <a href={`tel:${phone}`} className="font-semibold text-brand">{phone}</a></>}</p>
+              <p className="text-sm text-ink-soft">{formatDate(b.check_in)} to {formatDate(b.check_out)} · {nights} {nights > 1 ? 'nights' : 'night'} · {b.guests} {b.guests > 1 ? 'people' : 'person'}</p>
+              <p className="mt-1 text-sm">{as === 'GUEST' ? `Property owner: ${b.host_name}` : `Tourist: ${b.guest_name}`}{phone && <> · <a href={`tel:${phone}`} className="font-semibold text-brand">{phone}</a></>}</p>
             </div>
             <div className="flex flex-row items-center justify-between gap-3 sm:flex-col sm:items-end">
               <p className="font-display text-xl font-semibold">{formatPrice(b.total_price)}</p>
@@ -55,7 +55,7 @@ export function BookingList({ bookings, as }: { bookings: Booking[]; as: 'GUEST'
       {cancelling && (
         <Confirm
           title="Cancel this stay?"
-          message={`${cancelling.title}, ${formatDate(cancelling.check_in)}. The dates become free for other guests.`}
+          message={`${cancelling.title}, ${formatDate(cancelling.check_in)}. The dates become free for other tourists.`}
           action="Cancel stay"
           busy={isLoading}
           onClose={() => setCancelling(null)}

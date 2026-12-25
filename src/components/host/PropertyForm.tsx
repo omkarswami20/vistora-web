@@ -129,7 +129,7 @@ export function PropertyForm({ property, onSaved }: { property?: PropertyDetails
         <label className="field">Location<input {...field('location')} required minLength={2} maxLength={150} placeholder="Lonavala, Maharashtra" className="input" /></label>
         <div className="grid grid-cols-2 gap-4">
           <label className="field">Price per night (₹)<input {...field('price')} required type="number" min={100} max={1000000} step="0.01" className="input" /></label>
-          <label className="field">Max guests<input {...field('guests')} required type="number" min={1} max={50} className="input" /></label>
+          <label className="field">Max people<input {...field('guests')} required type="number" min={1} max={50} className="input" /></label>
         </div>
       </Section>
 
@@ -137,7 +137,7 @@ export function PropertyForm({ property, onSaved }: { property?: PropertyDetails
         <PhotoUploader urls={form.images} onChange={(images) => set({ images })} onBusy={setUploading} />
       </Section>
 
-      <Section step={3} title="Amenities" hint="Pick everything guests can use.">
+      <Section step={3} title="Amenities" hint="Pick everything tourists can use.">
         <div className="flex flex-wrap gap-2">
           {amenities.map((a) => {
             const on = form.amenityIds.includes(a.id);

@@ -26,7 +26,7 @@ function GuideForm({ propertyId, guide, onClose }: { propertyId: number; guide: 
 
   return (
     <form onSubmit={(e) => void submit(e)} className="space-y-3">
-      <p className="text-sm text-ink-soft">Only guests with a confirmed stay see this.</p>
+      <p className="text-sm text-ink-soft">Only tourists with a confirmed stay see this.</p>
       <label className="field">Exact address<textarea {...field('address')} required minLength={5} maxLength={300} rows={2} className="input" /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className="field">Check-in from<input type="time" {...field('check_in_time')} required className="input" /></label>

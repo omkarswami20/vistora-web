@@ -57,7 +57,7 @@ export default function AdminDashboard() {
   });
   const askHide = (p: AdminListing) => setPending({
     title: p.admin_hidden ? `Restore "${p.title}"?` : `Hide "${p.title}"?`,
-    message: p.admin_hidden ? 'Guests can see and book it again.' : 'Guests can no longer see or book it. The host cannot undo this.',
+    message: p.admin_hidden ? 'Tourists can see and book it again.' : 'Tourists can no longer see or book it. The property owner cannot undo this.',
     action: p.admin_hidden ? 'Restore listing' : 'Hide listing',
     run: () => setVisibility({ id: p.id, hidden: !p.admin_hidden }).unwrap(),
   });
@@ -76,8 +76,8 @@ export default function AdminDashboard() {
 
         {tab === 'overview' && stats && (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat label="Members" value={stats.members} />
-            <Stat label="Members hosting" value={stats.hosts} />
+            <Stat label="Users" value={stats.members} />
+            <Stat label="Property owners" value={stats.hosts} />
             <Stat label="Suspended" value={stats.suspended} />
             <Stat label="Listings" value={stats.listings} />
             <Stat label="Hidden listings" value={stats.hidden} />
@@ -89,10 +89,10 @@ export default function AdminDashboard() {
 
         {(tab === 'users' || tab === 'listings') && (
           <div className="flex flex-wrap gap-3">
-            <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={tab === 'users' ? 'Search name, email or mobile' : 'Search title, place or host'} aria-label="Search" className="input mt-0 max-w-sm" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={tab === 'users' ? 'Search name, email or mobile' : 'Search title, place or owner'} aria-label="Search" className="input mt-0 max-w-sm" />
             {tab === 'users' && (
               <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role" className="input mt-0 w-auto">
-                <option value="">All roles</option><option value="MEMBER">Members</option><option value="ADMIN">Admins</option>
+                <option value="">All roles</option><option value="MEMBER">Users</option><option value="ADMIN">Admins</option>
               </select>
             )}
           </div>
@@ -105,7 +105,7 @@ export default function AdminDashboard() {
               <Row key={u.id}>
                 <span className="grid size-10 place-items-center rounded-full bg-forest font-semibold text-white">{u.name.charAt(0)}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 font-semibold">{u.name} <span className="text-xs text-ink-soft">{u.role}</span>{u.is_suspended && <Tag>Suspended</Tag>}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">{u.name} <span className="text-xs text-ink-soft">{u.role === 'ADMIN' ? 'Admin' : 'User'}</span>{u.is_suspended && <Tag>Suspended</Tag>}</p>
                   <p className="truncate text-sm text-ink-soft">{u.mobile} · {u.email}</p>
                 </div>
                 {u.role !== 'ADMIN' && (
@@ -125,7 +125,7 @@ export default function AdminDashboard() {
             {listings.data.properties.map((p) => (
               <Row key={p.id}>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 font-semibold">{p.title}{p.admin_hidden && <Tag>Hidden</Tag>}{!p.is_active && <Tag>Paused</Tag>}{p.host_suspended && <Tag>Host suspended</Tag>}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">{p.title}{p.admin_hidden && <Tag>Hidden</Tag>}{!p.is_active && <Tag>Paused</Tag>}{p.host_suspended && <Tag>Owner suspended</Tag>}</p>
                   <p className="text-sm text-ink-soft">{p.location} · {formatPrice(p.price_per_night)} · {p.host_name}</p>
                 </div>
                 <button onClick={() => askHide(p)} className="btn-outline btn-sm">{p.admin_hidden ? 'Restore' : 'Hide'}</button>

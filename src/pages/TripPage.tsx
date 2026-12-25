@@ -54,14 +54,14 @@ export default function TripPage() {
 
   return (
     <AppLayout>
-      <Link to={guest ? '/trips' : '/host?tab=stays'} className="btn-ghost -ml-3"><Icon name="arrow" /> {guest ? 'My trips' : 'All stays'}</Link>
+      <Link to={guest ? '/trips' : '/owner?tab=stays'} className="btn-ghost -ml-3"><Icon name="arrow" /> {guest ? 'My trips' : 'All stays'}</Link>
 
       <section className="mt-3 grid overflow-hidden rounded-3xl bg-forest text-white md:grid-cols-[1fr_22rem]">
         <div className="p-6 sm:p-10">
           <StatusBadge status={booking.status} />
           <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{confirmed ? headline(trip) : booking.title}</h1>
           <p className="mt-3 text-white/80"><Link to={`/properties/${booking.property_id}`} className="font-semibold underline">{booking.title}</Link> · {booking.location}</p>
-          <p className="mt-1 text-white/80">{formatDate(booking.check_in)} to {formatDate(booking.check_out)} · {booking.guests} {booking.guests > 1 ? 'guests' : 'guest'} · {formatPrice(booking.total_price)}</p>
+          <p className="mt-1 text-white/80">{formatDate(booking.check_in)} to {formatDate(booking.check_out)} · {booking.guests} {booking.guests > 1 ? 'people' : 'person'} · {formatPrice(booking.total_price)}</p>
           {phone && <a href={`tel:${phone}`} className="btn mt-5 bg-white text-ink">Call {other} · {phone}</a>}
         </div>
         <Photo url={booking.image} label={booking.title} className="h-56 w-full md:h-full" />
@@ -79,7 +79,7 @@ export default function TripPage() {
       )}
 
       {!confirmed ? (
-        <div className="mt-6"><EmptyState title={booking.status === 'PENDING' ? 'Waiting for the host' : 'This stay is not going ahead'} text={booking.status === 'PENDING' ? 'The arrival guide, chat and payment open once the request is accepted.' : 'Nothing more to do here.'} action={<Link to="/explore" className="btn-primary">Explore stays</Link>} /></div>
+        <div className="mt-6"><EmptyState title={booking.status === 'PENDING' ? 'Waiting for the property owner' : 'This stay is not going ahead'} text={booking.status === 'PENDING' ? 'The arrival guide, chat and payment open once the request is accepted.' : 'Nothing more to do here.'} action={<Link to="/explore" className="btn-primary">Explore stays</Link>} /></div>
       ) : (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
           <div className="space-y-6">
@@ -93,7 +93,7 @@ export default function TripPage() {
                   <button onClick={() => setPaying(true)} className="btn-primary mt-4">Pay {formatPrice(booking.total_price)}</button>
                 </>
               ) : (
-                <p className="mt-2 text-sm text-ink-soft">The guest has not paid yet.</p>
+                <p className="mt-2 text-sm text-ink-soft">The tourist has not paid yet.</p>
               )}
             </section>
 
@@ -107,7 +107,7 @@ export default function TripPage() {
                   {guide.house_rules && <div><dt className="field">House rules</dt><dd className="mt-1 whitespace-pre-line break-words">{guide.house_rules}</dd></div>}
                 </dl>
               ) : (
-                <p className="mt-2 text-sm text-ink-soft">{guest ? 'The host has not written it yet. Ask them in the chat.' : 'Add one from your dashboard: Listings, then Arrival guide.'}</p>
+                <p className="mt-2 text-sm text-ink-soft">{guest ? 'The property owner has not written it yet. Ask them in the chat.' : 'Add one from your dashboard: Listings, then Arrival guide.'}</p>
               )}
             </section>
             <ReviewBox trip={trip} />

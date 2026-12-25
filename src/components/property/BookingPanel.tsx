@@ -35,7 +35,7 @@ export function BookingPanel({ property }: { property: PropertyDetails }) {
 
       {data ? (
         <div className="mt-5 space-y-3">
-          <Alert tone="success">Request sent. The host will confirm or decline it.</Alert>
+          <Alert tone="success">Request sent. The property owner will confirm or decline it.</Alert>
           <Link to="/trips" className="btn-dark w-full">View my trips</Link>
           <button onClick={() => { reset(); setCheckIn(''); setCheckOut(''); }} className="btn-ghost w-full">Book other dates</button>
         </div>
@@ -49,9 +49,9 @@ export function BookingPanel({ property }: { property: PropertyDetails }) {
               <input type="date" required min={addDays(checkIn || today(), 1)} max={checkIn ? addDays(checkIn, 30) : undefined} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="input" />
             </label>
           </div>
-          <label className="field">Guests
+          <label className="field">People
             <select value={guests} onChange={(e) => setGuests(Number(e.target.value))} className="input">
-              {Array.from({ length: property.max_guests }, (_, i) => <option key={i} value={i + 1}>{i + 1} {i ? 'guests' : 'guest'}</option>)}
+              {Array.from({ length: property.max_guests }, (_, i) => <option key={i} value={i + 1}>{i + 1} {i ? 'people' : 'person'}</option>)}
             </select>
           </label>
 
@@ -67,13 +67,13 @@ export function BookingPanel({ property }: { property: PropertyDetails }) {
           {!user ? (
             <Link to="/login" state={{ returnTo: location.pathname + location.search }} className="btn-primary w-full">Log in to book</Link>
           ) : own ? (
-            <Link to="/host" className="btn-outline w-full">This is your place · manage it</Link>
+            <Link to="/owner" className="btn-outline w-full">This is your place · manage it</Link>
           ) : user.role === 'MEMBER' ? (
             <button type="submit" disabled={isLoading || clash} className="btn-primary w-full py-3">{isLoading ? 'Sending…' : 'Request to book'}</button>
           ) : (
             <p className="rounded-xl bg-paper px-4 py-3 text-center text-sm text-ink-soft">Admin accounts cannot book.</p>
           )}
-          <p className="text-center text-xs text-ink-soft">You pay nothing now. Pay after the host confirms.</p>
+          <p className="text-center text-xs text-ink-soft">You pay nothing now. Pay after the property owner confirms.</p>
         </form>
       )}
 

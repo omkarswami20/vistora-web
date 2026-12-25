@@ -8,7 +8,7 @@ import { Icon } from './ui/Icon';
 const LINKS = {
   visitor: [['/explore', 'Explore'], ['/saved', 'Saved']],
   travelling: [['/explore', 'Explore'], ['/trips', 'My trips'], ['/saved', 'Saved']],
-  hosting: [['/host', 'Dashboard'], ['/host/new', 'New listing']],
+  hosting: [['/owner', 'Dashboard'], ['/owner/new', 'New listing']],
   admin: [['/admin', 'Admin'], ['/explore', 'Explore']],
 } as const;
 
@@ -29,10 +29,10 @@ export function AppLayout({ children, wide = false }: { children: ReactNode; wid
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   // One account, two hats: the address decides which menu is shown.
-  const hosting = pathname === '/host' || pathname.startsWith('/host/');
+  const hosting = pathname === '/owner' || pathname.startsWith('/owner/');
   const member = user?.role === 'MEMBER';
   const links = LINKS[!user ? 'visitor' : !member ? 'admin' : hosting ? 'hosting' : 'travelling'];
-  const swap = hosting ? { to: '/explore', label: 'Switch to travelling' } : { to: '/host', label: 'Switch to hosting' };
+  const swap = hosting ? { to: '/explore', label: 'Tourist view' } : { to: '/owner', label: 'Property owner view' };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -90,7 +90,7 @@ export function AppLayout({ children, wide = false }: { children: ReactNode; wid
       <footer className="mt-16 border-t border-line bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-ink-soft sm:px-6">
           <Logo />
-          <p>Stays hosted by real people. Phone numbers are shared only after a booking is confirmed.</p>
+          <p>Places listed by real property owners. Phone numbers are shared only after a booking is confirmed.</p>
           <p>Demo project · payments are pretend</p>
         </div>
       </footer>

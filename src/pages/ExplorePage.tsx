@@ -67,7 +67,7 @@ export default function ExplorePage() {
         <div className="absolute -bottom-40 left-1/4 size-96 rounded-full bg-emerald-400/20 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
           <h1 className="max-w-2xl text-4xl font-semibold leading-tight sm:text-6xl">Stays worth the trip</h1>
-          <p className="mt-4 max-w-xl text-base text-white/75">Cottages, cabins and city flats from hosts across India. Pick your dates and ask to book.</p>
+          <p className="mt-4 max-w-xl text-base text-white/75">Cottages, cabins and city flats from property owners across India. Pick your dates and ask to book.</p>
 
           <form onSubmit={search} className="mt-8 flex max-w-4xl flex-col divide-line rounded-3xl bg-card p-2 shadow-lift md:flex-row md:items-center md:divide-x md:rounded-full">
             <label className={cell}>
@@ -83,7 +83,7 @@ export default function ExplorePage() {
               <input type="date" value={draft.check_out} min={addDays(draft.check_in || today(), 1)} onChange={(e) => setDraft({ ...draft, check_out: e.target.value })} className={bare} />
             </label>
             <label className={cell}>
-              Guests
+              People
               <input type="number" min={1} max={50} value={draft.guests} onChange={(e) => setDraft({ ...draft, guests: e.target.value })} placeholder="Any" className={bare} />
             </label>
             <button type="submit" className="btn-primary m-1 shrink-0 py-3.5"><Icon name="search" /> Search</button>

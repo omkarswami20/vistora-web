@@ -17,7 +17,7 @@ export function ListingActions({ property }: { property: PropertySummary }) {
   return (
     <div className="mt-3">
       <div className="flex flex-wrap gap-2">
-        <Link to={`/host/properties/${property.id}/edit`} className="btn-outline btn-sm">Edit</Link>
+        <Link to={`/owner/properties/${property.id}/edit`} className="btn-outline btn-sm">Edit</Link>
         <button onClick={() => void update({ id: property.id, is_active: paused })} disabled={updating.isLoading} className="btn-outline btn-sm">{paused ? 'Publish' : 'Pause'}</button>
         <button onClick={() => setGuide(true)} className="btn-outline btn-sm">Arrival guide</button>
         <button onClick={() => setConfirming(true)} className="btn-ghost btn-sm">Delete</button>

@@ -15,9 +15,9 @@ Runs on `http://localhost:5173` and expects the backend at `http://localhost:500
 
 | Who | What they can do |
 |---|---|
-| Visitor | Search by place, dates, guests, price and amenities; sort; page; save places; share; read reviews |
-| Member, travelling | Request a booking; My trips; trip page with countdown, pretend payment, arrival guide and chat; review after check-out |
-| Member, hosting | "Switch to hosting": totals, accept or decline, listings with photo upload, AI description, arrival guide, pause, delete; reply to reviews |
+| Visitor | Search by place, dates, tourists, price and amenities; sort; page; save places; share; read reviews |
+| User, travelling | Request a booking; My trips; trip page with countdown, pretend payment, arrival guide and chat; review after check-out |
+| User, hosting | "Switch to hosting": totals, accept or decline, listings with photo upload, AI description, arrival guide, pause, delete; reply to reviews |
 | Admin | Overview; search users, suspend or restore, reset MPIN; hide or restore listings; audit log |
 
 One account both books and hosts; you cannot book your own place. Sign-in is OTP then MPIN (admins: OTP
@@ -29,8 +29,8 @@ only). The screen locks when the tab is hidden and stays locked after a reload.
 |---|---|
 | `/explore`, `/properties/:id`, `/saved` | anyone |
 | `/register`, `/login` | signed out |
-| `/trips`, `/trips/:id` | member |
-| `/host`, `/host/new`, `/host/properties/:id/edit` | member |
+| `/trips`, `/trips/:id` | user |
+| `/owner`, `/owner/new`, `/owner/properties/:id/edit` | user |
 | `/admin` | admin |
 
 ## Structure

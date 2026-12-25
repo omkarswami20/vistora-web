@@ -23,12 +23,12 @@ export default function EditListingPage() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-3xl">
-        <Link to="/host" className="text-sm font-semibold text-brand">← Dashboard</Link>
+        <Link to="/owner" className="text-sm font-semibold text-brand">← Dashboard</Link>
         <div className="mt-4">
           {mine.data && !own && <Alert>This is not one of your listings.</Alert>}
           {own && !live && <Alert>Publish this listing before editing it.</Alert>}
           {live && !ready && <div className="skeleton h-96" />}
-          {live && ready && details.currentData && <PropertyForm key={id} property={details.currentData.property} onSaved={() => navigate('/host')} />}
+          {live && ready && details.currentData && <PropertyForm key={id} property={details.currentData.property} onSaved={() => navigate('/owner')} />}
         </div>
       </div>
     </AppLayout>

@@ -29,7 +29,7 @@ export default function PropertyDetailPage() {
   if (error && !isFetching) {
     return (
       <AppLayout>
-        <EmptyState title="This place is not available" text="The link may be wrong, or the host has taken the listing down." action={<Link to="/explore" className="btn-dark">Explore other stays</Link>} />
+        <EmptyState title="This place is not available" text="The link may be wrong, or the owner has taken the listing down." action={<Link to="/explore" className="btn-dark">Explore other stays</Link>} />
       </AppLayout>
     );
   }
@@ -69,13 +69,13 @@ export default function PropertyDetailPage() {
               <div className="flex items-center gap-4 border-b border-line pb-6">
                 <span className="grid size-14 place-items-center rounded-full bg-forest font-display text-xl text-white">{property.host_name.charAt(0)}</span>
                 <div>
-                  <p className="font-semibold">Hosted by {property.host_name}</p>
-                  <p className="flex items-center gap-1.5 text-sm text-ink-soft"><Icon name="users" /> Up to {property.max_guests} guests</p>
+                  <p className="font-semibold">Property owner: {property.host_name}</p>
+                  <p className="flex items-center gap-1.5 text-sm text-ink-soft"><Icon name="users" /> Up to {property.max_guests} people</p>
                 </div>
               </div>
 
               <h2 className="mt-8 text-2xl font-semibold">About this place</h2>
-              <p className="mt-3 whitespace-pre-line break-words leading-7 text-ink-soft">{property.description ?? 'The host has not added a description yet.'}</p>
+              <p className="mt-3 whitespace-pre-line break-words leading-7 text-ink-soft">{property.description ?? 'The property owner has not added a description yet.'}</p>
 
               <h2 className="mt-10 text-2xl font-semibold">What this place offers</h2>
               {property.amenities.length === 0 ? (
@@ -88,7 +88,7 @@ export default function PropertyDetailPage() {
 
               <h2 className="mt-10 text-2xl font-semibold">Reviews</h2>
               {!property.reviews?.length ? (
-                <p className="mt-3 text-ink-soft">No reviews yet. Guests can review after their stay.</p>
+                <p className="mt-3 text-ink-soft">No reviews yet. Tourists can review after their stay.</p>
               ) : (
                 <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                   {property.reviews.map((r, i) => (
@@ -104,8 +104,8 @@ export default function PropertyDetailPage() {
 
               <h2 className="mt-10 text-2xl font-semibold">Good to know</h2>
               <ul className="mt-3 space-y-2 text-ink-soft">
-                <li>The host confirms each request before it becomes a booking.</li>
-                <li>You get the host's phone number once your stay is confirmed.</li>
+                <li>The property owner confirms each request before it becomes a booking.</li>
+                <li>You get the owner's phone number once your stay is confirmed.</li>
                 <li>You can cancel free of charge any time before check-in.</li>
               </ul>
             </div>
