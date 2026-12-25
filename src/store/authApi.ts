@@ -19,7 +19,7 @@ const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 // Long enough for a sleeping free-tier server to wake up; a hung request must not hold the lock.
 const SESSION_TIMEOUT_MS = 90_000;
 // These are how a session starts or ends, so they never trigger a refresh.
-const NO_REFRESH = /^\/auth\/(register|refresh|logout|otp\/|mpin\/(set|verify))/;
+const NO_REFRESH = /^\/auth\/(login-options|register|refresh|logout|otp\/|mpin\/(set|verify))/;
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
@@ -97,6 +97,9 @@ export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: baseQueryWithReauth,
   endpoints: (builder) => ({
+    getLoginOptions: builder.query<{ demoMode: boolean; demoOtp?: string }, void>({
+      query: () => '/auth/login-options',
+    }),
     getMe: builder.query<{ user: User }, number>({
       query: () => '/auth/me',
     }),
@@ -125,6 +128,7 @@ export const authApi = createApi({
 });
 
 export const {
+  useGetLoginOptionsQuery,
   useGetMeQuery,
   useRegisterMutation,
   useRequestOtpMutation,

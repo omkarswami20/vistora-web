@@ -56,6 +56,21 @@ describe('login', () => {
     expect(store.getState().auth.user).toBeNull();
   });
 
+  it('shows the demo notice only when the server says it is a demo', async () => {
+    fakeApi({ ...routes, 'GET /auth/login-options': { body: { demoMode: true, demoOtp: '123456' } } });
+    renderApp('/login');
+
+    expect(await screen.findByRole('note')).toHaveTextContent('123456');
+  });
+
+  it('shows no demo notice otherwise', async () => {
+    const api = fakeApi({ ...routes, 'GET /auth/login-options': { body: { demoMode: false } } });
+    renderApp('/login');
+
+    await waitFor(() => expect(api.to('/auth/login-options')).toHaveLength(1));
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
   it('rejects a short mobile number without calling the API', async () => {
     const api = fakeApi(routes);
     const { user } = renderApp('/login');

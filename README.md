@@ -48,7 +48,8 @@ Needs the Fastify API (`VistoraServer`) with migrations up to `010` applied. `VI
 
 ## Notes / assumptions
 
-- Dev OTPs (`123456` for every role) aren't hardcoded in the UI — the OTP screen just tells you to check the backend terminal, matching the "DEV-ONLY" note in the PRD.
+- The OTP is not hardcoded in the UI. With `DEMO_MODE=true` on the API the login screen shows a demo
+  notice with the code it sends; otherwise no code is shown (in development it is logged by the API).
 - The access token is kept in memory only; the refresh token is an HttpOnly cookie set by the API.
   After a reload the first request gets a new access token from `/auth/refresh`. `localStorage` holds
   only the profile and the screen-lock flag.
