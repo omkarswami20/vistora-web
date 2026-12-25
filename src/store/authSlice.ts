@@ -22,7 +22,8 @@ const initialState: AuthState = {
   user: readStoredUser(),
   accessToken: localStorage.getItem('accessToken'),
   refreshToken: localStorage.getItem('refreshToken'),
-  isLocked: false,
+  // Stored, so reloading the page cannot get past the lock screen.
+  isLocked: localStorage.getItem('locked') === '1',
 };
 
 const authSlice = createSlice({
@@ -38,6 +39,7 @@ const authSlice = createSlice({
       state.accessToken = accessToken;
       state.refreshToken = refreshToken;
       state.isLocked = false;
+      localStorage.removeItem('locked');
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('accessToken', accessToken);
       localStorage.setItem('refreshToken', refreshToken);
@@ -58,20 +60,22 @@ const authSlice = createSlice({
       state.user = readStoredUser();
       state.accessToken = localStorage.getItem('accessToken');
       state.refreshToken = localStorage.getItem('refreshToken');
-      if (!state.user) state.isLocked = false;
+      state.isLocked = Boolean(state.user) && localStorage.getItem('locked') === '1';
     },
     lockSession: (state) => {
       state.isLocked = true;
+      localStorage.setItem('locked', '1');
     },
     unlockSession: (state) => {
       state.isLocked = false;
+      localStorage.removeItem('locked');
     },
     clearCredentials: (state) => {
       state.user = null;
       state.accessToken = null;
       state.refreshToken = null;
       state.isLocked = false;
-      localStorage.clear();
+      ['user', 'accessToken', 'refreshToken', 'locked'].forEach((key) => localStorage.removeItem(key));
     },
   },
 });

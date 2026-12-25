@@ -11,55 +11,39 @@ npm run dev
 
 Runs on `http://localhost:5173` and expects the backend at `http://localhost:5000` (see `src/store/authApi.ts` to change).
 
-## What's wired up
+## Features
 
-- `POST /auth/register` — `useRegisterMutation` in `src/pages/RegisterPage.tsx`
-- `POST /auth/otp/request` + `POST /auth/otp/verify` — `useRequestOtpMutation` / `useVerifyOtpMutation` in `src/pages/LoginFlowPage.tsx`
-- `POST /auth/mpin/set` / `POST /auth/mpin/verify` — same page, driven by the `status` field in the OTP-verify response
-- `POST /auth/refresh` — `baseQueryWithReauth` in `src/store/authApi.ts`: on a 401 it acquires a mutex, refreshes once, replays the failed query, and queues any concurrent requests behind it. Refresh tokens are **single-use**: the response carries a new refresh token and both tokens are saved (`setTokens`). See "Backend contract" below.
-- `POST /auth/mpin/unlock` — `src/components/auth/TabLockOverlay.tsx`, triggered by `src/hooks/useTabLock.ts` (Page Visibility API, admin exempt)
-- `POST /auth/logout` — `useLogoutMutation`, called from `DashboardShell` and `TabLockOverlay`
+| Who | What they can do |
+|---|---|
+| Visitor | Search by place, dates, guests, price and amenities; sort; page; save places (kept in the browser); share a listing |
+| Guest | Request a booking with a price breakdown; My trips; cancel before check-in; see the host's number once confirmed |
+| Host | Dashboard with totals; accept or decline requests; create and edit listings with photo upload, AI description (with undo) and a saved draft; pause, publish, delete |
+| Admin | Overview; search users, suspend or restore, reset MPIN; hide or restore listings; audit log |
+
+Sign-in is OTP then MPIN (admins: OTP only). The screen locks when the tab is hidden and stays locked after a reload.
 
 ## Screens
 
-| Route | Who | RTK Query hooks |
-|---|---|---|
-| `/explore`, `/properties/:id` | anyone | `useGetPropertiesQuery`, `useGetPropertyQuery` |
-| `/host` | HOST | `useGetMyPropertiesQuery` |
-| `/host/new` | HOST | `useGetAmenitiesQuery`, `useGenerateDescriptionMutation`, `useCreatePropertyMutation` |
-| `/host/properties/:id/edit` | HOST | `useGetPropertyQuery`, `useUpdatePropertyMutation` |
-| `/host` (delete) | HOST | `useDeletePropertyMutation` |
-| `/admin` | ADMIN | `useSetSuspensionMutation` |
-
-All endpoints are injected into `authApi`, so they share the token header and silent refresh.
-Creating a listing invalidates the `Properties` and `MyProperties` tags, so both lists refetch.
-Logging out resets the API cache.
+| Route | Who |
+|---|---|
+| `/explore`, `/properties/:id`, `/saved` | anyone |
+| `/register`, `/login` | signed out |
+| `/trips` | GUEST |
+| `/host`, `/host/new`, `/host/properties/:id/edit` | HOST |
+| `/admin` | ADMIN |
 
 ## Structure
 
-```
-src/
-├── store/
-│   ├── index.ts        configureStore (auth slice + authApi reducer)
-│   ├── authSlice.ts     user / tokens / isLocked, synced to localStorage
-│   ├── authApi.ts       RTK Query endpoints + baseQueryWithReauth (silent refresh)
-│   └── hooks.ts          typed useAppDispatch / useAppSelector
-├── hooks/                useTabLock
-├── components/           AppLayout, ProtectedRoute, auth/, host/PropertyForm, property/ (card, photo)
-├── pages/                Explore, PropertyDetail, Register, LoginFlow, HostDashboard, host/NewListing, Admin
-├── utils/                API error text, price format
-```
+- `src/pages/` one file per screen
+- `src/components/` layout, `ui/` (icons, dialogs, badges), `property/`, `host/`, `auth/`
+- `src/store/` auth slice and RTK Query endpoints (`authApi`, `propertyApi`, `bookingApi`, `adminApi`)
+- `src/lib/` formatting and small hooks
+- `src/index.css` colours, fonts and shared classes
 
-## Backend contract (Fastify API)
+## Backend
 
-The backend (`O:\projects\VistoraServer`, Fastify 5) behaves like this, and the frontend depends on it:
-
-- **Refresh tokens are single-use.** Every `/auth/refresh` returns a new `accessToken` **and** `refreshToken`; the old refresh token is dead. If a used token is sent again the backend assumes theft and revokes **all** of that user's sessions. That is why `setTokens` stores both tokens.
-- **Several tabs share one `localStorage`.** A tab that keeps a stale refresh token would replay it and log everyone out. `syncFromStorage` (driven by the `storage` event in `src/store/index.ts`, and before every refresh) keeps all tabs on the newest tokens, and logging out in one tab logs out all of them.
-- **Errors** are `{ message }` or, for validation, `{ message: 'Validation failed', errors: [{ field, message }] }`; the pages already show `errors[0].message ?? message`. Rate-limited auth calls return `429`.
-- **CORS** only allows origins listed in the backend's `CLIENT_URL` (plus `http://localhost:5173` in development). In development the Vite proxy (`/api` -> `localhost:5000`) is used. For a deployed frontend, set `VITE_API_URL` at build time **and** add the frontend's origin to `CLIENT_URL` on the backend.
-- After the backend upgrade, sessions created earlier are invalid. The first request fails to refresh and the app sends the user back to `/login` (expected, once).
-- API docs: `http://localhost:5000/docs` (Swagger UI).
+Needs the Fastify API (`VistoraServer`) with migrations up to `006` applied. `VITE_API_URL` points at
+`<api>/api`; uploaded photos are loaded from the same host.
 
 ## Notes / assumptions
 

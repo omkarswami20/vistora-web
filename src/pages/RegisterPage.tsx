@@ -39,7 +39,7 @@ export default function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-brass-dark hover:underline">
+          <Link to="/login" className="font-medium text-brand hover:underline">
             Log in
           </Link>
         </>
@@ -54,7 +54,7 @@ export default function RegisterPage() {
               onClick={() => setForm((f) => ({ ...f, role }))}
               className={`rounded-lg border-2 py-2 text-sm font-medium transition ${
                 form.role === role
-                  ? 'border-brass bg-brass/10 text-brass-dark'
+                  ? 'border-brand bg-brand/10 text-brand'
                   : 'border-line text-ink-soft hover:border-ink-soft/40'
               }`}
             >
@@ -85,7 +85,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-lg bg-ink py-2.5 font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50"
+          className="btn-primary w-full py-3"
         >
           {isLoading ? 'Creating account…' : 'Create account'}
         </button>
@@ -103,7 +103,7 @@ function FieldInput({
       <span className="mb-1 block text-xs font-medium text-ink-soft">{label}</span>
       <input
         {...props}
-        className="w-full rounded-lg border-2 border-line bg-card px-3 py-2 text-sm text-ink outline-none transition focus:border-brass"
+        className="w-full rounded-xl border-2 border-line bg-card px-3 py-2 text-sm text-ink outline-none transition focus:border-brand"
       />
     </label>
   );

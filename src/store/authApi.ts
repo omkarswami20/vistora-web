@@ -90,6 +90,9 @@ export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: baseQueryWithReauth,
   endpoints: (builder) => ({
+    getMe: builder.query<{ user: User }, number>({
+      query: () => '/auth/me',
+    }),
     register: builder.mutation<{ message: string; user: User }, RegisterPayload>({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
     }),
@@ -115,6 +118,7 @@ export const authApi = createApi({
 });
 
 export const {
+  useGetMeQuery,
   useRegisterMutation,
   useRequestOtpMutation,
   useVerifyOtpMutation,

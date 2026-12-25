@@ -56,7 +56,7 @@ export function CodeInput({ length, value, onChange, masked, autoFocus, disabled
           disabled={disabled}
           onChange={(e) => setDigit(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
-          className="mpin-box rounded-lg border-2 border-line bg-card text-center text-xl font-semibold text-ink outline-none transition focus:border-brass disabled:opacity-50"
+          className="mpin-box rounded-xl border-2 border-line bg-card text-center text-xl font-semibold text-ink outline-none transition focus:border-brand disabled:opacity-50"
         />
       ))}
     </div>

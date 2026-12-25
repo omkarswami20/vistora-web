@@ -18,15 +18,25 @@ export interface PropertySummary {
   images: PropertyImage[];
   description?: string | null;
   is_active?: boolean;
+  admin_hidden?: boolean;
 }
 
 export interface PropertyDetails extends PropertySummary {
   description: string | null;
   amenities: Amenity[];
   host_name: string;
+  booked?: { check_in: string; check_out: string }[];
 }
 
-export interface PageArgs {
+export interface SearchArgs {
+  q?: string;
+  min_price?: number;
+  max_price?: number;
+  guests?: number;
+  amenities?: string;
+  check_in?: string;
+  check_out?: string;
+  sort?: 'newest' | 'price_asc' | 'price_desc';
   limit: number;
   offset: number;
 }

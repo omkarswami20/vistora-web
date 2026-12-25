@@ -2,7 +2,7 @@ import { authApi } from './authApi';
 import type {
   Amenity,
   NewProperty,
-  PageArgs,
+  SearchArgs,
   PropertyDetails,
   PropertyDraft,
   PropertySummary,
@@ -14,7 +14,7 @@ export const propertyApi = authApi
   .enhanceEndpoints({ addTagTypes: ['Properties', 'MyProperties'] })
   .injectEndpoints({
     endpoints: (builder) => ({
-      getProperties: builder.query<{ count: number; properties: PropertySummary[] }, PageArgs>({
+      getProperties: builder.query<{ total: number; properties: PropertySummary[] }, SearchArgs>({
         query: (params) => ({ url: '/properties', params }),
         providesTags: ['Properties'],
       }),
@@ -33,13 +33,21 @@ export const propertyApi = authApi
       generateDescription: builder.mutation<{ description: string }, PropertyDraft>({
         query: (body) => ({ url: '/properties/generate-description', method: 'POST', body }),
       }),
-      updateProperty: builder.mutation<{ property: PropertyDetails }, { id: number } & Partial<NewProperty>>({
+      updateProperty: builder.mutation<{ property: PropertyDetails }, { id: number } & Partial<NewProperty> & { is_active?: boolean }>({
         query: ({ id, ...body }) => ({ url: `/properties/${id}`, method: 'PATCH', body }),
         invalidatesTags: ['Properties', 'MyProperties'],
       }),
       deleteProperty: builder.mutation<{ message: string }, number>({
         query: (id) => ({ url: `/properties/${id}`, method: 'DELETE' }),
         invalidatesTags: ['Properties', 'MyProperties'],
+      }),
+      uploadPhoto: builder.mutation<{ url: string }, Blob>({
+        query: (file) => ({
+          url: '/properties/photos',
+          method: 'POST',
+          body: file,
+          headers: { 'Content-Type': file.type },
+        }),
       }),
       createProperty: builder.mutation<{ property: PropertyDetails }, NewProperty>({
         query: (body) => ({ url: '/properties', method: 'POST', body }),
@@ -57,4 +65,5 @@ export const {
   useCreatePropertyMutation,
   useUpdatePropertyMutation,
   useDeletePropertyMutation,
+  useUploadPhotoMutation,
 } = propertyApi;

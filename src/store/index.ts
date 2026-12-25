@@ -14,7 +14,7 @@ export const store = configureStore({
 // Tabs share localStorage. When another tab rotates the tokens or logs out, mirror that here
 // (the `storage` event only fires in the OTHER tabs). Logging out in one tab logs out all.
 window.addEventListener('storage', (event) => {
-  if (event.key === null || ['user', 'accessToken', 'refreshToken'].includes(event.key)) {
+  if (event.key === null || ['user', 'accessToken', 'refreshToken', 'locked'].includes(event.key)) {
     store.dispatch(syncFromStorage());
   }
 });

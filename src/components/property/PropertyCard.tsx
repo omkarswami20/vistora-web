@@ -1,51 +1,65 @@
-import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Photo } from './Photo';
-import { formatPrice } from '../../utils/format';
+import { Icon } from '../ui/Icon';
+import { formatPrice } from '../../lib/format';
+import { useSaved } from '../../lib/hooks';
 import type { PropertySummary } from '../../types/property.types';
 
-export function PropertyCard({ property }: { property: PropertySummary }) {
-  const hidden = property.is_active === false;
-  const body = (
-    <>
-      <Photo url={property.images[0]?.url} label={property.title} className="aspect-[4/3] w-full" />
-      <div className="p-4">
-        <h3 className="truncate font-medium text-ink">{property.title}</h3>
-        <p className="truncate text-sm text-ink-soft">
-          {property.location} · up to {property.max_guests} guests
-        </p>
-        <p className="mt-2 text-sm text-ink">
-          <span className="font-semibold">{formatPrice(property.price_per_night)}</span> / night
-        </p>
-        {hidden && <p className="mt-1 text-xs font-medium text-error">Inactive</p>}
-      </div>
-    </>
-  );
-  const frame = 'block overflow-hidden rounded-xl border border-line bg-card';
+export function SaveButton({ id, className = '' }: { id: number; className?: string }) {
+  const { ids, toggle } = useSaved();
+  const saved = ids.includes(id);
 
-  // The public detail page returns 404 for inactive listings, so do not link to it.
-  return hidden ? (
-    <div className={frame}>{body}</div>
-  ) : (
-    <Link to={`/properties/${property.id}`} className={`${frame} transition hover:-translate-y-0.5 hover:shadow-md`}>
-      {body}
-    </Link>
+  return (
+    <button onClick={() => toggle(id)} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save this place'} className={`grid size-9 place-items-center rounded-full bg-white/90 shadow-soft transition hover:scale-110 ${saved ? 'text-brand' : 'text-ink'} ${className}`}>
+      <Icon name="heart" filled={saved} className="size-4.5" />
+    </button>
   );
 }
 
-export function PropertyGrid({
-  properties,
-  actions,
-}: {
-  properties: PropertySummary[];
-  actions?: (property: PropertySummary) => ReactNode;
-}) {
+export function PropertyCard({ property, footer, search = '' }: { property: PropertySummary; footer?: ReactNode; search?: string }) {
+  const hidden = property.admin_hidden;
+  const paused = property.is_active === false;
+  const off = hidden || paused;
+
+  const body = (
+    <>
+      <div className="relative overflow-hidden rounded-2xl">
+        <Photo url={property.images[0]?.url} label={property.title} className={`aspect-[4/3] w-full transition duration-500 group-hover:scale-105 ${off ? 'grayscale' : ''}`} />
+        {off && <span className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">{hidden ? 'Hidden by admin' : 'Paused'}</span>}
+      </div>
+      <div className="pt-3">
+        <h3 className="line-clamp-1 text-lg font-semibold">{property.title}</h3>
+        <p className="flex items-center gap-1 text-sm text-ink-soft">
+          <Icon name="pin" className="size-3.5 shrink-0" />
+          <span className="truncate">{property.location}</span>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0">{property.max_guests} guests</span>
+        </p>
+        <p className="mt-1.5 text-sm"><span className="text-base font-bold">{formatPrice(property.price_per_night)}</span> <span className="text-ink-soft">/ night</span></p>
+      </div>
+    </>
+  );
+
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {properties.map((property) => (
-        <div key={property.id}>
-          <PropertyCard property={property} />
-          {actions?.(property)}
+    <article className="group relative animate-rise">
+      {off ? body : <Link to={`/properties/${property.id}${search}`}>{body}</Link>}
+      {!footer && <SaveButton id={property.id} className="absolute right-3 top-3" />}
+      {footer}
+    </article>
+  );
+}
+
+export const GRID = 'grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+
+export function GridSkeleton() {
+  return (
+    <div className={GRID}>
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i}>
+          <div className="skeleton aspect-[4/3]" />
+          <div className="skeleton mt-3 h-4 w-3/4" />
+          <div className="skeleton mt-2 h-3 w-1/2" />
         </div>
       ))}
     </div>

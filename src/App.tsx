@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { useTabLock } from './hooks/useTabLock';
 import { TabLockOverlay } from './components/auth/TabLockOverlay';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -7,61 +8,41 @@ import RegisterPage from './pages/RegisterPage';
 import LoginFlowPage from './pages/LoginFlowPage';
 import ExplorePage from './pages/ExplorePage';
 import PropertyDetailPage from './pages/PropertyDetailPage';
+import TripsPage from './pages/guest/TripsPage';
+import SavedPage from './pages/guest/SavedPage';
+import HostDashboard from './pages/HostDashboard';
 import NewListingPage from './pages/host/NewListingPage';
 import EditListingPage from './pages/host/EditListingPage';
-import { homeFor } from './utils/apiError';
-import HostDashboard from './pages/HostDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import NotFoundPage from './pages/NotFoundPage';
+import { homeFor } from './utils/apiError';
+import type { Role } from './types/auth.types';
+
+const only = (role: Role, page: ReactNode) => <ProtectedRoute allow={[role]}>{page}</ProtectedRoute>;
 
 function AppShell() {
   const user = useAppSelector((s) => s.auth.user);
   const isLocked = useAppSelector((s) => s.auth.isLocked);
   useTabLock();
 
+  // While locked nothing else is rendered, so the page behind cannot be read or clicked.
+  if (user && isLocked) return <TabLockOverlay />;
+
   return (
-    <>
-      {user && isLocked && <TabLockOverlay />}
-      <Routes>
-        <Route path="/" element={<Navigate to={user ? homeFor(user.role) : '/explore'} replace />} />
-        <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/properties/:id" element={<PropertyDetailPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<LoginFlowPage />} />
-        <Route
-          path="/host"
-          element={
-            <ProtectedRoute allow={['HOST']}>
-              <HostDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/host/new"
-          element={
-            <ProtectedRoute allow={['HOST']}>
-              <NewListingPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/host/properties/:id/edit"
-          element={
-            <ProtectedRoute allow={['HOST']}>
-              <EditListingPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allow={['ADMIN']}>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </>
+    <Routes>
+      <Route path="/" element={<Navigate to={user ? homeFor(user.role) : '/explore'} replace />} />
+      <Route path="/explore" element={<ExplorePage />} />
+      <Route path="/properties/:id" element={<PropertyDetailPage />} />
+      <Route path="/saved" element={<SavedPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/login" element={<LoginFlowPage />} />
+      <Route path="/trips" element={only('GUEST', <TripsPage />)} />
+      <Route path="/host" element={only('HOST', <HostDashboard />)} />
+      <Route path="/host/new" element={only('HOST', <NewListingPage />)} />
+      <Route path="/host/properties/:id/edit" element={only('HOST', <EditListingPage />)} />
+      <Route path="/admin" element={only('ADMIN', <AdminDashboard />)} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }
 

@@ -43,7 +43,7 @@ export function TabLockOverlay() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 px-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest px-4">
       <div className="w-full max-w-sm rounded-2xl border border-line bg-card p-7 text-center shadow-2xl">
         <div className="font-display text-2xl font-semibold text-ink">Vistora</div>
         <h2 className="mt-4 text-lg font-semibold text-ink">Session locked</h2>
@@ -57,7 +57,7 @@ export function TabLockOverlay() {
           <button
             type="submit"
             disabled={isLoading || mpin.length !== 4}
-            className="w-full rounded-lg bg-ink py-2.5 font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50"
+            className="btn-primary w-full py-3"
           >
             {isLoading ? 'Unlocking…' : 'Unlock'}
           </button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link, Navigate } from 'react-router-dom';
 import { AuthShell } from '../components/auth/AuthShell';
 import { CodeInput } from '../components/auth/CodeInput';
 import {
@@ -8,7 +8,7 @@ import {
   useSetMpinMutation,
   useVerifyMpinMutation,
 } from '../store/authApi';
-import { useAppDispatch } from '../store/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setCredentials } from '../store/authSlice';
 import type { ApiErrorShape } from '../types/auth.types';
 import { homeFor } from '../utils/apiError';
@@ -23,7 +23,8 @@ function extractError(err: unknown, fallback: string): string {
 }
 
 export default function LoginFlowPage() {
-  const location = useLocation() as { state?: { mobile?: string } };
+  const location = useLocation() as { state?: { mobile?: string; returnTo?: string } };
+  const user = useAppSelector((s) => s.auth.user);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -89,7 +90,7 @@ export default function LoginFlowPage() {
     try {
       const data = await setMpin({ mobile, otpTicket, mpin }).unwrap();
       dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
-      navigate(homeFor(data.user.role), { replace: true });
+      navigate(location.state?.returnTo ?? homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Could not set MPIN. Please try again.'));
     }
@@ -105,11 +106,14 @@ export default function LoginFlowPage() {
     try {
       const data = await verifyMpin({ mobile, otpTicket, mpin }).unwrap();
       dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
-      navigate(homeFor(data.user.role), { replace: true });
+      navigate(location.state?.returnTo ?? homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Incorrect MPIN. Please try again.'));
     }
   };
+
+  // Already signed in: there is nothing to do here.
+  if (user) return <Navigate to={location.state?.returnTo ?? homeFor(user.role)} replace />;
 
   if (step === 'MOBILE') {
     return (
@@ -120,7 +124,7 @@ export default function LoginFlowPage() {
         footer={
           <>
             New to Vistora?{' '}
-            <Link to="/register" className="font-medium text-brass-dark hover:underline">
+            <Link to="/register" state={location.state} className="font-semibold text-brand hover:underline">
               Create an account
             </Link>
           </>
@@ -133,7 +137,7 @@ export default function LoginFlowPage() {
               value={mobile}
               onChange={(e) => setMobileNum(e.target.value.replace(/\D/g, ''))}
               placeholder="9811002201"
-              className="w-full rounded-lg border-2 border-line bg-card px-3 py-2 text-sm text-ink outline-none transition focus:border-brass"
+              className="w-full rounded-xl border-2 border-line bg-card px-3 py-2 text-sm text-ink outline-none transition focus:border-brand"
               autoFocus
             />
           </label>
@@ -141,7 +145,7 @@ export default function LoginFlowPage() {
           <button
             type="submit"
             disabled={requestingOtp}
-            className="w-full rounded-lg bg-ink py-2.5 font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50"
+            className="btn-primary w-full py-3"
           >
             {requestingOtp ? 'Sending OTP…' : 'Send OTP'}
           </button>
@@ -164,7 +168,7 @@ export default function LoginFlowPage() {
           <button
             type="submit"
             disabled={verifyingOtp || otp.length !== len}
-            className="w-full rounded-lg bg-ink py-2.5 font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50"
+            className="btn-primary w-full py-3"
           >
             {verifyingOtp ? 'Verifying…' : 'Verify OTP'}
           </button>
@@ -196,7 +200,7 @@ export default function LoginFlowPage() {
           <button
             type="submit"
             disabled={settingMpin}
-            className="w-full rounded-lg bg-ink py-2.5 font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50"
+            className="btn-primary w-full py-3"
           >
             {settingMpin ? 'Setting MPIN…' : 'Set MPIN & continue'}
           </button>
@@ -213,7 +217,7 @@ export default function LoginFlowPage() {
         <button
           type="submit"
           disabled={verifyingMpin || mpin.length !== 4}
-          className="w-full rounded-lg bg-ink py-2.5 font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50"
+          className="btn-primary w-full py-3"
         >
           {verifyingMpin ? 'Unlocking…' : 'Log in'}
         </button>
