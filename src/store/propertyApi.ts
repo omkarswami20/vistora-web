@@ -20,6 +20,7 @@ export const propertyApi = authApi
       }),
       getProperty: builder.query<{ property: PropertyDetails }, string>({
         query: (id) => `/properties/${encodeURIComponent(id)}`,
+        providesTags: ['Properties'],
       }),
       getAmenities: builder.query<{ amenities: Amenity[] }, void>({
         query: () => '/properties/amenities',
@@ -31,6 +32,14 @@ export const propertyApi = authApi
       }),
       generateDescription: builder.mutation<{ description: string }, PropertyDraft>({
         query: (body) => ({ url: '/properties/generate-description', method: 'POST', body }),
+      }),
+      updateProperty: builder.mutation<{ property: PropertyDetails }, { id: number } & Partial<NewProperty>>({
+        query: ({ id, ...body }) => ({ url: `/properties/${id}`, method: 'PATCH', body }),
+        invalidatesTags: ['Properties', 'MyProperties'],
+      }),
+      deleteProperty: builder.mutation<{ message: string }, number>({
+        query: (id) => ({ url: `/properties/${id}`, method: 'DELETE' }),
+        invalidatesTags: ['Properties', 'MyProperties'],
       }),
       createProperty: builder.mutation<{ property: PropertyDetails }, NewProperty>({
         query: (body) => ({ url: '/properties', method: 'POST', body }),
@@ -46,4 +55,6 @@ export const {
   useGetMyPropertiesQuery,
   useGenerateDescriptionMutation,
   useCreatePropertyMutation,
+  useUpdatePropertyMutation,
+  useDeletePropertyMutation,
 } = propertyApi;

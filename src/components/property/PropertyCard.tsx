@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { Photo } from './Photo';
 import { formatPrice } from '../../utils/format';
 import type { PropertySummary } from '../../types/property.types';
@@ -32,11 +33,20 @@ export function PropertyCard({ property }: { property: PropertySummary }) {
   );
 }
 
-export function PropertyGrid({ properties }: { properties: PropertySummary[] }) {
+export function PropertyGrid({
+  properties,
+  actions,
+}: {
+  properties: PropertySummary[];
+  actions?: (property: PropertySummary) => ReactNode;
+}) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {properties.map((property) => (
-        <PropertyCard key={property.id} property={property} />
+        <div key={property.id}>
+          <PropertyCard property={property} />
+          {actions?.(property)}
+        </div>
       ))}
     </div>
   );

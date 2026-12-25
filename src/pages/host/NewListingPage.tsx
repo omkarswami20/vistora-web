@@ -8,7 +8,7 @@ export default function NewListingPage() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-2xl">
-        <PropertyForm onCreated={(id) => navigate(`/properties/${id}`)} />
+        <PropertyForm onSaved={(id) => navigate(`/properties/${id}`)} />
       </div>
     </AppLayout>
   );

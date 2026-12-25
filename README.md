@@ -27,6 +27,8 @@ Runs on `http://localhost:5173` and expects the backend at `http://localhost:500
 | `/explore`, `/properties/:id` | anyone | `useGetPropertiesQuery`, `useGetPropertyQuery` |
 | `/host` | HOST | `useGetMyPropertiesQuery` |
 | `/host/new` | HOST | `useGetAmenitiesQuery`, `useGenerateDescriptionMutation`, `useCreatePropertyMutation` |
+| `/host/properties/:id/edit` | HOST | `useGetPropertyQuery`, `useUpdatePropertyMutation` |
+| `/host` (delete) | HOST | `useDeletePropertyMutation` |
 | `/admin` | ADMIN | `useSetSuspensionMutation` |
 
 All endpoints are injected into `authApi`, so they share the token header and silent refresh.

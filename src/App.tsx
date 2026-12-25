@@ -8,6 +8,7 @@ import LoginFlowPage from './pages/LoginFlowPage';
 import ExplorePage from './pages/ExplorePage';
 import PropertyDetailPage from './pages/PropertyDetailPage';
 import NewListingPage from './pages/host/NewListingPage';
+import EditListingPage from './pages/host/EditListingPage';
 import { homeFor } from './utils/apiError';
 import HostDashboard from './pages/HostDashboard';
 import AdminDashboard from './pages/AdminDashboard';
@@ -39,6 +40,14 @@ function AppShell() {
           element={
             <ProtectedRoute allow={['HOST']}>
               <NewListingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/host/properties/:id/edit"
+          element={
+            <ProtectedRoute allow={['HOST']}>
+              <EditListingPage />
             </ProtectedRoute>
           }
         />

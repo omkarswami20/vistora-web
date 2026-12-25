@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { ListingActions } from '../components/host/ListingActions';
 import { PropertyGrid } from '../components/property/PropertyCard';
 import { primaryButton } from '../components/ui';
 import { useAppSelector } from '../store/hooks';
@@ -22,7 +23,7 @@ export default function HostDashboard() {
         {isLoading && <p className="text-sm text-ink-soft">Loading…</p>}
         {error && <p className="text-sm text-error">{apiError(error, 'Could not load your listings.')}</p>}
         {data?.count === 0 && <p className="text-sm text-ink-soft">No listings yet. Add your first one.</p>}
-        {data && <PropertyGrid properties={data.properties} />}
+        {data && <PropertyGrid properties={data.properties} actions={(p) => <ListingActions property={p} />} />}
       </div>
     </AppLayout>
   );

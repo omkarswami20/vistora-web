@@ -3,9 +3,11 @@ import {
   useCreatePropertyMutation,
   useGenerateDescriptionMutation,
   useGetAmenitiesQuery,
+  useUpdatePropertyMutation,
 } from '../../store/propertyApi';
 import { apiError } from '../../utils/apiError';
 import { inputClass, primaryButton } from '../ui';
+import type { PropertyDetails } from '../../types/property.types';
 
 const emptyForm = {
   title: '',
@@ -17,14 +19,35 @@ const emptyForm = {
   images: '',
 };
 
-export function PropertyForm({ onCreated }: { onCreated: (id: number) => void }) {
-  const [form, setForm] = useState(emptyForm);
-  const [amenityIds, setAmenityIds] = useState<number[]>([]);
+// Creates a listing, or edits `property` when one is given.
+export function PropertyForm({
+  property: existing,
+  onSaved,
+}: {
+  property?: PropertyDetails;
+  onSaved: (id: number) => void;
+}) {
+  const [form, setForm] = useState(() =>
+    existing
+      ? {
+          title: existing.title,
+          location: existing.location,
+          price: String(Number(existing.price_per_night)),
+          guests: String(existing.max_guests),
+          highlights: '',
+          description: existing.description ?? '',
+          images: existing.images.map((image) => image.url).join('\n'),
+        }
+      : emptyForm
+  );
+  const [amenityIds, setAmenityIds] = useState<number[]>(() => existing?.amenities.map((a) => a.id) ?? []);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const { data } = useGetAmenitiesQuery();
   const amenities = data?.amenities ?? [];
   const [generate, { isLoading: isGenerating }] = useGenerateDescriptionMutation();
-  const [createProperty, { isLoading: isSaving }] = useCreatePropertyMutation();
+  const [createProperty, { isLoading: isCreating }] = useCreatePropertyMutation();
+  const [updateProperty, { isLoading: isUpdating }] = useUpdatePropertyMutation();
+  const isSaving = isCreating || isUpdating;
 
   const field = (name: keyof typeof emptyForm) => ({
     value: form[name],
@@ -59,16 +82,20 @@ export function PropertyForm({ onCreated }: { onCreated: (id: number) => void })
       return;
     }
     try {
-      const { property } = await createProperty({
+      const values = {
         title: form.title,
         location: form.location,
         price_per_night: Number(form.price),
         max_guests: Number(form.guests),
-        description: form.description.trim() || undefined,
         amenity_ids: amenityIds,
         images,
-      }).unwrap();
-      onCreated(property.id);
+      };
+      const description = form.description.trim();
+      // An edit sends an empty description on purpose: it clears the old one.
+      const { property } = existing
+        ? await updateProperty({ id: existing.id, ...values, description }).unwrap()
+        : await createProperty({ ...values, description: description || undefined }).unwrap();
+      onSaved(property.id);
     } catch (error) {
       setMessage({ text: apiError(error), isError: true });
     }
@@ -76,7 +103,7 @@ export function PropertyForm({ onCreated }: { onCreated: (id: number) => void })
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-display text-lg font-semibold text-ink">List a property</h2>
+      <h2 className="font-display text-lg font-semibold text-ink">{existing ? 'Edit listing' : 'List a property'}</h2>
 
       <label className="block text-sm text-ink-soft">
         Title
@@ -151,7 +178,7 @@ export function PropertyForm({ onCreated }: { onCreated: (id: number) => void })
       )}
 
       <button type="submit" disabled={isSaving} className={primaryButton}>
-        {isSaving ? 'Saving…' : 'Save listing'}
+        {isSaving ? 'Saving…' : existing ? 'Save changes' : 'Save listing'}
       </button>
     </form>
   );
