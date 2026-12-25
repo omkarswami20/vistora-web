@@ -30,11 +30,14 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
   extraOptions
 ) => {
   await mutex.waitForUnlock();
+  // Only a logged-in request can be fixed by refreshing. A 401 during login (for example an
+  // expired OTP ticket) has to reach the form that sent it.
+  const hadSession = Boolean((api.getState() as RootState).auth.accessToken);
   let result = await rawBaseQuery(args, api, extraOptions);
 
   const url = typeof args === 'string' ? args : args.url;
 
-  if (result.error?.status === 401 && !url.includes('/auth/refresh')) {
+  if (hadSession && result.error?.status === 401 && !url.includes('/auth/refresh')) {
     if (!mutex.isLocked()) {
       const release = await mutex.acquire();
       try {
