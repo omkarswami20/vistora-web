@@ -3,6 +3,7 @@ import { useLocation, useNavigate, Link, Navigate } from 'react-router-dom';
 import { AuthShell } from '../components/auth/AuthShell';
 import { CodeInput } from '../components/auth/CodeInput';
 import {
+  useGetLoginOptionsQuery,
   useRequestOtpMutation,
   useVerifyOtpMutation,
   useSetMpinMutation,
@@ -22,6 +23,19 @@ function extractError(err: unknown, fallback: string): string {
   return fetchErr.data?.errors?.[0]?.message ?? fetchErr.data?.message ?? fallback;
 }
 
+// Shown only when the server says it is a demo, so visitors know how to get in.
+function DemoNotice({ otp }: { otp: string }) {
+  return (
+    <div role="note" className="mb-5 rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p className="font-semibold">Demo mode</p>
+      <p>
+        No SMS is sent. The OTP for every account is <b className="tracking-widest">{otp}</b>. Do not
+        enter real personal details.
+      </p>
+    </div>
+  );
+}
+
 export default function LoginFlowPage() {
   const location = useLocation() as { state?: { mobile?: string; returnTo?: string } };
   const user = useAppSelector((s) => s.auth.user);
@@ -32,6 +46,9 @@ export default function LoginFlowPage() {
   const [verifyOtp, { isLoading: verifyingOtp }] = useVerifyOtpMutation();
   const [setMpin, { isLoading: settingMpin }] = useSetMpinMutation();
   const [verifyMpin, { isLoading: verifyingMpin }] = useVerifyMpinMutation();
+
+  const { data: options } = useGetLoginOptionsQuery();
+  const demo = options?.demoMode && options.demoOtp ? <DemoNotice otp={options.demoOtp} /> : null;
 
   const [step, setStep] = useState<Step>('MOBILE');
   const [mobile, setMobileNum] = useState(location.state?.mobile ?? '');
@@ -62,8 +79,8 @@ export default function LoginFlowPage() {
     try {
       const data = await verifyOtp({ mobile, otp }).unwrap();
 
-      if (data.role === 'ADMIN' && data.accessToken && data.refreshToken && data.user) {
-        dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
+      if (data.role === 'ADMIN' && data.accessToken && data.user) {
+        dispatch(setCredentials({ user: data.user, accessToken: data.accessToken }));
         navigate('/admin', { replace: true });
         return;
       }
@@ -89,7 +106,7 @@ export default function LoginFlowPage() {
     }
     try {
       const data = await setMpin({ mobile, otpTicket, mpin }).unwrap();
-      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
+      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken }));
       navigate(location.state?.returnTo ?? homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Could not set MPIN. Please try again.'));
@@ -105,7 +122,7 @@ export default function LoginFlowPage() {
     }
     try {
       const data = await verifyMpin({ mobile, otpTicket, mpin }).unwrap();
-      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
+      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken }));
       navigate(location.state?.returnTo ?? homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Incorrect MPIN. Please try again.'));
@@ -130,6 +147,7 @@ export default function LoginFlowPage() {
           </>
         }
       >
+        {demo}
         <form onSubmit={handleMobileSubmit} className="space-y-4">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-ink-soft">Mobile number</span>
@@ -160,8 +178,13 @@ export default function LoginFlowPage() {
       <AuthShell
         eyebrow="Verify"
         title="Enter the OTP"
-        subtitle={`We sent a ${len}-digit code for ${mobile}. Check the backend terminal (dev mode).`}
+        subtitle={
+          demo
+            ? `Enter the ${len}-digit demo code for ${mobile}.`
+            : `Enter the ${len}-digit code for ${mobile}.`
+        }
       >
+        {demo}
         <form onSubmit={handleOtpSubmit} className="space-y-5">
           <CodeInput length={len} value={otp} onChange={setOtp} autoFocus />
           {error && <p className="text-center text-sm font-medium text-error">{error}</p>}

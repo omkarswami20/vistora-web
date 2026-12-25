@@ -23,14 +23,12 @@ export interface OtpVerifyResponse {
   role?: Role;
   user?: User;
   accessToken?: string;
-  refreshToken?: string;
 }
 
 export interface AuthSuccessResponse {
   message: string;
   user: User;
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface ApiErrorShape {

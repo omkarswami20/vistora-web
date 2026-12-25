@@ -4,7 +4,6 @@ import type { User } from '../types/auth.types';
 interface AuthState {
   user: User | null;
   accessToken: string | null;
-  refreshToken: string | null;
   isLocked: boolean;
 }
 
@@ -18,10 +17,14 @@ const readStoredUser = (): User | null => {
   }
 };
 
+// Earlier versions kept the tokens in localStorage. Remove what they left behind.
+['accessToken', 'refreshToken'].forEach((key) => localStorage.removeItem(key));
+
+// localStorage holds only the profile (so the app knows someone is signed in) and the lock flag.
+// The access token is memory only; the refresh token is an HttpOnly cookie that scripts cannot read.
 const initialState: AuthState = {
   user: readStoredUser(),
-  accessToken: localStorage.getItem('accessToken'),
-  refreshToken: localStorage.getItem('refreshToken'),
+  accessToken: null,
   // Stored, so reloading the page cannot get past the lock screen.
   isLocked: localStorage.getItem('locked') === '1',
 };
@@ -30,36 +33,23 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCredentials: (
-      state,
-      action: PayloadAction<{ user: User; accessToken: string; refreshToken: string }>
-    ) => {
-      const { user, accessToken, refreshToken } = action.payload;
+    setCredentials: (state, action: PayloadAction<{ user: User; accessToken: string }>) => {
+      const { user, accessToken } = action.payload;
       state.user = user;
       state.accessToken = accessToken;
-      state.refreshToken = refreshToken;
       state.isLocked = false;
       localStorage.removeItem('locked');
       localStorage.setItem('user', JSON.stringify(user));
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
     },
-    // The backend rotates refresh tokens: every refresh returns a NEW refresh token and the old
-    // one stops working. Both tokens must be stored, otherwise the next refresh would replay a
-    // dead token (which the backend treats as theft and answers by revoking all sessions).
-    setTokens: (state, action: PayloadAction<{ accessToken: string; refreshToken: string }>) => {
-      const { accessToken, refreshToken } = action.payload;
-      state.accessToken = accessToken;
-      state.refreshToken = refreshToken;
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
+    setAccessToken: (state, action: PayloadAction<string>) => {
+      state.accessToken = action.payload;
     },
-    // Another browser tab shares localStorage. When it refreshes the tokens or logs out, this
-    // tab reloads its state from storage so it never keeps (and replays) a stale refresh token.
+    // Another tab signed in, out or locked the screen. A token belonging to someone who is no
+    // longer the signed-in user is dropped.
     syncFromStorage: (state) => {
-      state.user = readStoredUser();
-      state.accessToken = localStorage.getItem('accessToken');
-      state.refreshToken = localStorage.getItem('refreshToken');
+      const user = readStoredUser();
+      if (user?.id !== state.user?.id) state.accessToken = null;
+      state.user = user;
       state.isLocked = Boolean(state.user) && localStorage.getItem('locked') === '1';
     },
     lockSession: (state) => {
@@ -73,16 +63,15 @@ const authSlice = createSlice({
     clearCredentials: (state) => {
       state.user = null;
       state.accessToken = null;
-      state.refreshToken = null;
       state.isLocked = false;
-      ['user', 'accessToken', 'refreshToken', 'locked'].forEach((key) => localStorage.removeItem(key));
+      ['user', 'locked'].forEach((key) => localStorage.removeItem(key));
     },
   },
 });
 
 export const {
   setCredentials,
-  setTokens,
+  setAccessToken,
   syncFromStorage,
   lockSession,
   unlockSession,

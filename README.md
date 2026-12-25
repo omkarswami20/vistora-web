@@ -46,10 +46,20 @@ only). The screen locks when the tab is hidden and stays locked after a reload.
 Needs the Fastify API (`VistoraServer`) with migrations up to `010` applied. `VITE_API_URL` points at
 `<api>/api`; uploaded photos are loaded from the same host.
 
+## Deploying
+
+`vercel.json` serves the app and forwards `/api/*` to the API (replace `YOUR-API` first). Leave
+`VITE_API_URL` unset there. All steps are in the API repository, `docs/deploy.md`.
+
 ## Notes / assumptions
 
-- Dev OTPs (`123456` for every role) aren't hardcoded in the UI — the OTP screen just tells you to check the backend terminal, matching the "DEV-ONLY" note in the PRD.
-- Tokens are kept in `localStorage`, mirrored into the `auth` slice on load. If you'd rather move to httpOnly cookies later, that only touches `authSlice.ts` and `authApi.ts`.
+- The OTP is not hardcoded in the UI. With `DEMO_MODE=true` on the API the login screen shows a demo
+  notice with the code it sends; otherwise no code is shown (in development it is logged by the API).
+- The access token is kept in memory only; the refresh token is an HttpOnly cookie set by the API.
+  After a reload the first request gets a new access token from `/auth/refresh`. `localStorage` holds
+  only the profile and the screen-lock flag.
+- The cookie is `SameSite=Strict`: serve the app and `/api` from one site (the dev server proxies
+  `/api`; a deployed host should rewrite it to the API).
 - Search, booking, payments and a user list for admins are not built: the backend has no endpoints for them yet.
 - Admin has no MPIN and no tab-lock, per the PRD's explicit call-out.
 - The PRD (Section 18) actually specifies TanStack Query and explicitly drops RTK Query/Redux to avoid store boilerplate — this build uses RTK Query instead per direct request, so the README's stack note in the PRD is now out of date relative to this implementation. Worth a one-line mention if you're asked about it in an interview.

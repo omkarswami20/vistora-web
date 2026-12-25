@@ -1,19 +1,31 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
-import { Mutex } from 'async-mutex';
+import type {
+  BaseQueryApi,
+  BaseQueryFn,
+  FetchArgs,
+  FetchBaseQueryError,
+} from '@reduxjs/toolkit/query/react';
 import type { RootState } from './index';
-import { setTokens, syncFromStorage, clearCredentials } from './authSlice';
+import { setAccessToken, syncFromStorage, clearCredentials } from './authSlice';
+import { withSessionLock } from './sessionLock';
 import type {
   AuthSuccessResponse,
   OtpVerifyResponse,
   RegisterPayload,
   User,
 } from '../types/auth.types';
+
 const BASE_URL = import.meta.env.VITE_API_URL || '/api';
-const mutex = new Mutex();
+// Long enough for a sleeping free-tier server to wake up; a hung request must not hold the lock.
+const SESSION_TIMEOUT_MS = 90_000;
+// These are how a session starts or ends, so they never trigger a refresh.
+const NO_REFRESH = /^\/auth\/(login-options|register|refresh|logout|otp\/|mpin\/(set|verify))/;
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
+  // The refresh token is an HttpOnly cookie; this lets the browser send it if the API is on
+  // another origin.
+  credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.accessToken;
     if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -21,66 +33,61 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
-// Wraps fetchBaseQuery: on a 401 (except /auth/refresh itself), silently refreshes
-// the tokens once, queues concurrent requests behind a mutex, and retries.
-// Refresh tokens are single-use: the response contains a new refresh token that MUST be saved.
+const authState = (api: BaseQueryApi) => (api.getState() as RootState).auth;
+
+// Gets a new access token using the cookie: after a page load (staleToken is null) or when the
+// current one has expired. Callers queue on the lock, so only the first one actually refreshes.
+const refreshSession = (api: BaseQueryApi, extraOptions: object, staleToken: string | null) =>
+  withSessionLock(async () => {
+    // Another tab may have logged out, or switched accounts, while we waited.
+    api.dispatch(syncFromStorage());
+    const { user, accessToken } = authState(api);
+    if (!user || (accessToken && accessToken !== staleToken)) return;
+
+    const result = await rawBaseQuery(
+      { url: '/auth/refresh', method: 'POST', timeout: SESSION_TIMEOUT_MS },
+      api,
+      extraOptions
+    );
+
+    if (result.data) {
+      api.dispatch(setAccessToken((result.data as { accessToken: string }).accessToken));
+    } else if ([400, 401, 403].includes(result.error?.status as number)) {
+      // The session is over. A network error or a 5xx is not: keep the user and try again later.
+      api.dispatch(clearCredentials());
+      window.location.href = '/login';
+    }
+  });
+
 const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
   args,
   api,
   extraOptions
 ) => {
-  await mutex.waitForUnlock();
-  // Only a logged-in request can be fixed by refreshing. A 401 during login (for example an
-  // expired OTP ticket) has to reach the form that sent it.
-  const hadSession = Boolean((api.getState() as RootState).auth.accessToken);
-  let result = await rawBaseQuery(args, api, extraOptions);
-
   const url = typeof args === 'string' ? args : args.url;
 
-  if (hadSession && result.error?.status === 401 && !url.includes('/auth/refresh')) {
-    if (!mutex.isLocked()) {
-      const release = await mutex.acquire();
-      try {
-        // Another tab may have refreshed (or logged out) while this request was in flight.
-        // Pick up its tokens first: if they are newer, just retry, don't spend a refresh token.
-        const tokenUsed = (api.getState() as RootState).auth.accessToken;
-        api.dispatch(syncFromStorage());
-        const latest = (api.getState() as RootState).auth;
-        if (latest.accessToken && latest.accessToken !== tokenUsed) {
-          return await rawBaseQuery(args, api, extraOptions);
-        }
+  if (url === '/auth/logout') {
+    // Under the lock, so a refresh cannot slip in between and leave a live cookie behind.
+    return withSessionLock(async () => {
+      const result = await rawBaseQuery(args, api, extraOptions);
+      api.dispatch(clearCredentials());
+      return result;
+    });
+  }
+  if (NO_REFRESH.test(url)) return rawBaseQuery(args, api, extraOptions);
 
-        const refreshToken = latest.refreshToken;
-        if (!refreshToken) {
-          api.dispatch(clearCredentials());
-          window.location.href = '/login';
-          return result;
-        }
+  const { user, accessToken } = authState(api);
+  // The access token lives in memory, so after a reload there is a user but no token yet.
+  if (user && !accessToken) await refreshSession(api, extraOptions, null);
 
-        const refreshResult = await rawBaseQuery(
-          { url: '/auth/refresh', method: 'POST', body: { refreshToken } },
-          api,
-          extraOptions
-        );
+  const tokenUsed = authState(api).accessToken;
+  let result = await rawBaseQuery(args, api, extraOptions);
 
-        if (refreshResult.data) {
-          const { accessToken, refreshToken: newRefreshToken } = refreshResult.data as {
-            accessToken: string;
-            refreshToken: string;
-          };
-          api.dispatch(setTokens({ accessToken, refreshToken: newRefreshToken }));
-          result = await rawBaseQuery(args, api, extraOptions);
-        } else {
-          api.dispatch(clearCredentials());
-          window.location.href = '/login';
-        }
-      } finally {
-        release();
-      }
-    } else {
-      await mutex.waitForUnlock();
-      result = await rawBaseQuery(args, api, extraOptions);
-    }
+  // Only a logged-in request can be fixed by refreshing.
+  if (tokenUsed && result.error?.status === 401) {
+    await refreshSession(api, extraOptions, tokenUsed);
+    const latest = authState(api).accessToken;
+    if (latest && latest !== tokenUsed) result = await rawBaseQuery(args, api, extraOptions);
   }
 
   return result;
@@ -90,6 +97,9 @@ export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: baseQueryWithReauth,
   endpoints: (builder) => ({
+    getLoginOptions: builder.query<{ demoMode: boolean; demoOtp?: string }, void>({
+      query: () => '/auth/login-options',
+    }),
     getMe: builder.query<{ user: User }, number>({
       query: () => '/auth/me',
     }),
@@ -111,13 +121,14 @@ export const authApi = createApi({
     unlockMpin: builder.mutation<{ message: string; unlocked: boolean }, { mpin: string }>({
       query: (body) => ({ url: '/auth/mpin/unlock', method: 'POST', body }),
     }),
-    logout: builder.mutation<{ message: string; loggedOut: boolean }, { refreshToken: string }>({
-      query: (body) => ({ url: '/auth/logout', method: 'POST', body }),
+    logout: builder.mutation<{ message: string; loggedOut: boolean }, void>({
+      query: () => ({ url: '/auth/logout', method: 'POST', timeout: SESSION_TIMEOUT_MS }),
     }),
   }),
 });
 
 export const {
+  useGetLoginOptionsQuery,
   useGetMeQuery,
   useRegisterMutation,
   useRequestOtpMutation,
