@@ -4,10 +4,8 @@ import {
   useGenerateDescriptionMutation,
   useGetAmenitiesQuery,
 } from '../../store/propertyApi';
-import type { ApiErrorShape } from '../../types/auth.types';
-
-const inputClass =
-  'mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brass';
+import { apiError } from '../../utils/apiError';
+import { inputClass, primaryButton } from '../ui';
 
 const emptyForm = {
   title: '',
@@ -16,14 +14,10 @@ const emptyForm = {
   guests: '2',
   highlights: '',
   description: '',
+  images: '',
 };
 
-function errorMessage(error: unknown): string {
-  const data = (error as { data?: ApiErrorShape }).data;
-  return data?.errors?.[0]?.message ?? data?.message ?? 'Something went wrong. Please try again.';
-}
-
-export function PropertyForm() {
+export function PropertyForm({ onCreated }: { onCreated: (id: number) => void }) {
   const [form, setForm] = useState(emptyForm);
   const [amenityIds, setAmenityIds] = useState<number[]>([]);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
@@ -52,27 +46,31 @@ export function PropertyForm() {
       }).unwrap();
       setForm((current) => ({ ...current, description }));
     } catch (error) {
-      setMessage({ text: errorMessage(error), isError: true });
+      setMessage({ text: apiError(error), isError: true });
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setMessage(null);
+    const images = form.images.split('\n').map((line) => line.trim()).filter(Boolean);
+    if (images.some((url) => !/^https?:\/\//i.test(url) || url.length > 500)) {
+      setMessage({ text: 'Each image must be an http(s) link of up to 500 characters.', isError: true });
+      return;
+    }
     try {
-      await createProperty({
+      const { property } = await createProperty({
         title: form.title,
         location: form.location,
         price_per_night: Number(form.price),
         max_guests: Number(form.guests),
         description: form.description.trim() || undefined,
         amenity_ids: amenityIds,
+        images,
       }).unwrap();
-      setForm(emptyForm);
-      setAmenityIds([]);
-      setMessage({ text: 'Property listed.', isError: false });
+      onCreated(property.id);
     } catch (error) {
-      setMessage({ text: errorMessage(error), isError: true });
+      setMessage({ text: apiError(error), isError: true });
     }
   };
 
@@ -99,6 +97,11 @@ export function PropertyForm() {
           <input {...field('guests')} required type="number" min="1" max="100" className={inputClass} />
         </label>
       </div>
+
+      <label className="block text-sm text-ink-soft">
+        Photo links, one per line (optional)
+        <textarea {...field('images')} rows={3} placeholder="https://…" className={inputClass} />
+      </label>
 
       <fieldset className="text-sm text-ink-soft">
         <legend>Amenities</legend>
@@ -147,11 +150,7 @@ export function PropertyForm() {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={isSaving}
-        className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-card disabled:opacity-50"
-      >
+      <button type="submit" disabled={isSaving} className={primaryButton}>
         {isSaving ? 'Saving…' : 'Save listing'}
       </button>
     </form>

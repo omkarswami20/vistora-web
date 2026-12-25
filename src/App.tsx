@@ -5,7 +5,10 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAppSelector } from './store/hooks';
 import RegisterPage from './pages/RegisterPage';
 import LoginFlowPage from './pages/LoginFlowPage';
-import GuestDashboard from './pages/GuestDashboard';
+import ExplorePage from './pages/ExplorePage';
+import PropertyDetailPage from './pages/PropertyDetailPage';
+import NewListingPage from './pages/host/NewListingPage';
+import { homeFor } from './utils/apiError';
 import HostDashboard from './pages/HostDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 
@@ -18,29 +21,24 @@ function AppShell() {
     <>
       {user && isLocked && <TabLockOverlay />}
       <Routes>
-        <Route
-          path="/"
-          element={
-            user
-              ? <Navigate to={user.role === 'ADMIN' ? '/admin' : user.role === 'HOST' ? '/host' : '/guest'} replace />
-              : <Navigate to="/login" replace />
-          }
-        />
+        <Route path="/" element={<Navigate to={user ? homeFor(user.role) : '/explore'} replace />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/properties/:id" element={<PropertyDetailPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginFlowPage />} />
-        <Route
-          path="/guest"
-          element={
-            <ProtectedRoute allow={['GUEST']}>
-              <GuestDashboard />
-            </ProtectedRoute>
-          }
-        />
         <Route
           path="/host"
           element={
             <ProtectedRoute allow={['HOST']}>
               <HostDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/host/new"
+          element={
+            <ProtectedRoute allow={['HOST']}>
+              <NewListingPage />
             </ProtectedRoute>
           }
         />

@@ -1,30 +1,47 @@
 import { authApi } from './authApi';
-import type { Amenity, NewProperty, Property, PropertyDraft } from '../types/property.types';
+import type {
+  Amenity,
+  NewProperty,
+  PageArgs,
+  PropertyDetails,
+  PropertyDraft,
+  PropertySummary,
+} from '../types/property.types';
 
 // Injected into authApi so these requests reuse its token header and silent refresh.
+// Tags drive refetching: creating a listing invalidates both lists.
 export const propertyApi = authApi
-  .enhanceEndpoints({ addTagTypes: ['MyProperties'] })
+  .enhanceEndpoints({ addTagTypes: ['Properties', 'MyProperties'] })
   .injectEndpoints({
     endpoints: (builder) => ({
+      getProperties: builder.query<{ count: number; properties: PropertySummary[] }, PageArgs>({
+        query: (params) => ({ url: '/properties', params }),
+        providesTags: ['Properties'],
+      }),
+      getProperty: builder.query<{ property: PropertyDetails }, string>({
+        query: (id) => `/properties/${encodeURIComponent(id)}`,
+      }),
       getAmenities: builder.query<{ amenities: Amenity[] }, void>({
         query: () => '/properties/amenities',
       }),
       // The host id is the cache key, so one account never sees another's cached listings.
-      getMyProperties: builder.query<{ count: number; properties: Property[] }, number>({
+      getMyProperties: builder.query<{ count: number; properties: PropertySummary[] }, number>({
         query: () => '/properties/my-properties',
         providesTags: ['MyProperties'],
       }),
       generateDescription: builder.mutation<{ description: string }, PropertyDraft>({
         query: (body) => ({ url: '/properties/generate-description', method: 'POST', body }),
       }),
-      createProperty: builder.mutation<{ property: Property }, NewProperty>({
+      createProperty: builder.mutation<{ property: PropertyDetails }, NewProperty>({
         query: (body) => ({ url: '/properties', method: 'POST', body }),
-        invalidatesTags: ['MyProperties'],
+        invalidatesTags: ['Properties', 'MyProperties'],
       }),
     }),
   });
 
 export const {
+  useGetPropertiesQuery,
+  useGetPropertyQuery,
   useGetAmenitiesQuery,
   useGetMyPropertiesQuery,
   useGenerateDescriptionMutation,

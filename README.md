@@ -1,4 +1,4 @@
-# Vistora — Frontend (Auth)
+# Vistora — Frontend
 
 React + TypeScript + Vite + Tailwind v4 frontend implementing the OTP + MPIN auth flow from `frontendauth.md`, using **Redux Toolkit + RTK Query** for API integration and session state.
 
@@ -20,6 +20,19 @@ Runs on `http://localhost:5173` and expects the backend at `http://localhost:500
 - `POST /auth/mpin/unlock` — `src/components/auth/TabLockOverlay.tsx`, triggered by `src/hooks/useTabLock.ts` (Page Visibility API, admin exempt)
 - `POST /auth/logout` — `useLogoutMutation`, called from `DashboardShell` and `TabLockOverlay`
 
+## Screens
+
+| Route | Who | RTK Query hooks |
+|---|---|---|
+| `/explore`, `/properties/:id` | anyone | `useGetPropertiesQuery`, `useGetPropertyQuery` |
+| `/host` | HOST | `useGetMyPropertiesQuery` |
+| `/host/new` | HOST | `useGetAmenitiesQuery`, `useGenerateDescriptionMutation`, `useCreatePropertyMutation` |
+| `/admin` | ADMIN | `useSetSuspensionMutation` |
+
+All endpoints are injected into `authApi`, so they share the token header and silent refresh.
+Creating a listing invalidates the `Properties` and `MyProperties` tags, so both lists refetch.
+Logging out resets the API cache.
+
 ## Structure
 
 ```
@@ -30,8 +43,9 @@ src/
 │   ├── authApi.ts       RTK Query endpoints + baseQueryWithReauth (silent refresh)
 │   └── hooks.ts          typed useAppDispatch / useAppSelector
 ├── hooks/                useTabLock
-├── components/           AuthShell, CodeInput, TabLockOverlay, ProtectedRoute, DashboardShell
-├── pages/                RegisterPage, LoginFlowPage, GuestDashboard, HostDashboard, AdminDashboard
+├── components/           AppLayout, ProtectedRoute, auth/, host/PropertyForm, property/ (card, photo)
+├── pages/                Explore, PropertyDetail, Register, LoginFlow, HostDashboard, host/NewListing, Admin
+├── utils/                API error text, price format
 ```
 
 ## Backend contract (Fastify API)
@@ -49,6 +63,6 @@ The backend (`O:\projects\VistoraServer`, Fastify 5) behaves like this, and the 
 
 - Dev OTPs (`999999` guest, `118899` host, `55555` admin) aren't hardcoded in the UI — the OTP screen just tells you to check the backend terminal, matching the "DEV-ONLY" note in the PRD.
 - Tokens are kept in `localStorage`, mirrored into the `auth` slice on load. If you'd rather move to httpOnly cookies later, that only touches `authSlice.ts` and `authApi.ts`.
-- Guest/Host/Admin dashboards are placeholders — swap in property/booking screens (with their own RTK Query `createApi` slices) as those backend modules land.
+- Search, booking, payments and a user list for admins are not built: the backend has no endpoints for them yet.
 - Admin has no MPIN and no tab-lock, per the PRD's explicit call-out.
 - The PRD (Section 18) actually specifies TanStack Query and explicitly drops RTK Query/Redux to avoid store boilerplate — this build uses RTK Query instead per direct request, so the README's stack note in the PRD is now out of date relative to this implementation. Worth a one-line mention if you're asked about it in an interview.

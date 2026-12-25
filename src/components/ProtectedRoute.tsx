@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAppSelector } from '../store/hooks';
 import type { Role } from '../types/auth.types';
+import { homeFor } from '../utils/apiError';
 
 export function ProtectedRoute({ children, allow }: { children: ReactNode; allow: Role[] }) {
   const user = useAppSelector((s) => s.auth.user);
@@ -11,8 +12,7 @@ export function ProtectedRoute({ children, allow }: { children: ReactNode; allow
   }
 
   if (!allow.includes(user.role)) {
-    const fallback = user.role === 'ADMIN' ? '/admin' : user.role === 'HOST' ? '/host' : '/guest';
-    return <Navigate to={fallback} replace />;
+    return <Navigate to={homeFor(user.role)} replace />;
   }
 
   return <>{children}</>;

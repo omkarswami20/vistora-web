@@ -3,13 +3,32 @@ export interface Amenity {
   name: string;
 }
 
-export interface Property {
+export interface PropertyImage {
+  id: number;
+  url: string;
+}
+
+// A card in the public list and in "my listings".
+export interface PropertySummary {
   id: number;
   title: string;
-  description: string | null;
   location: string;
-  price_per_night: string;
+  price_per_night: string; // NUMERIC: the API sends a string to keep exact decimals
   max_guests: number;
+  images: PropertyImage[];
+  description?: string | null;
+  is_active?: boolean;
+}
+
+export interface PropertyDetails extends PropertySummary {
+  description: string | null;
+  amenities: Amenity[];
+  host_name: string;
+}
+
+export interface PageArgs {
+  limit: number;
+  offset: number;
 }
 
 export interface PropertyDraft {
@@ -27,4 +46,5 @@ export interface NewProperty {
   price_per_night: number;
   max_guests: number;
   amenity_ids: number[];
+  images: string[];
 }

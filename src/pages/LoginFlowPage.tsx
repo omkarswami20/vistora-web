@@ -11,6 +11,7 @@ import {
 import { useAppDispatch } from '../store/hooks';
 import { setCredentials } from '../store/authSlice';
 import type { ApiErrorShape, Role } from '../types/auth.types';
+import { homeFor } from '../utils/apiError';
 
 type Step = 'MOBILE' | 'OTP' | 'SET_MPIN' | 'ENTER_MPIN';
 
@@ -90,7 +91,7 @@ export default function LoginFlowPage() {
     try {
       const data = await setMpin({ mobile, otpTicket, mpin }).unwrap();
       dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
-      navigate(data.user.role === 'HOST' ? '/host' : '/guest', { replace: true });
+      navigate(homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Could not set MPIN. Please try again.'));
     }
@@ -106,7 +107,7 @@ export default function LoginFlowPage() {
     try {
       const data = await verifyMpin({ mobile, otpTicket, mpin }).unwrap();
       dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
-      navigate(data.user.role === 'HOST' ? '/host' : '/guest', { replace: true });
+      navigate(homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Incorrect MPIN. Please try again.'));
     }

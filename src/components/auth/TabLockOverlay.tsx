@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CodeInput } from './CodeInput';
-import { useUnlockMpinMutation, useLogoutMutation } from '../../store/authApi';
+import { authApi, useUnlockMpinMutation, useLogoutMutation } from '../../store/authApi';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { unlockSession, clearCredentials } from '../../store/authSlice';
 import type { ApiErrorShape } from '../../types/auth.types';
@@ -38,6 +38,7 @@ export function TabLockOverlay() {
       if (refreshToken) await logout({ refreshToken }).unwrap();
     } finally {
       dispatch(clearCredentials());
+      dispatch(authApi.util.resetApiState());
     }
   };
 
