@@ -10,12 +10,12 @@ import {
 } from '../store/authApi';
 import { useAppDispatch } from '../store/hooks';
 import { setCredentials } from '../store/authSlice';
-import type { ApiErrorShape, Role } from '../types/auth.types';
+import type { ApiErrorShape } from '../types/auth.types';
 import { homeFor } from '../utils/apiError';
 
 type Step = 'MOBILE' | 'OTP' | 'SET_MPIN' | 'ENTER_MPIN';
 
-const OTP_LENGTH: Record<Role, number> = { GUEST: 6, HOST: 6, ADMIN: 5 };
+const OTP_LENGTH = 6;
 
 function extractError(err: unknown, fallback: string): string {
   const fetchErr = err as { data?: ApiErrorShape };
@@ -34,7 +34,6 @@ export default function LoginFlowPage() {
 
   const [step, setStep] = useState<Step>('MOBILE');
   const [mobile, setMobileNum] = useState(location.state?.mobile ?? '');
-  const [role, setRole] = useState<Role>('GUEST');
   const [otp, setOtp] = useState('');
   const [otpTicket, setOtpTicket] = useState('');
   const [mpin, setMpinValue] = useState('');
@@ -49,8 +48,7 @@ export default function LoginFlowPage() {
       return;
     }
     try {
-      const data = await requestOtp({ mobile }).unwrap();
-      setRole((data.role as Role) ?? 'GUEST');
+      await requestOtp({ mobile }).unwrap();
       setStep('OTP');
     } catch (err) {
       setError(extractError(err, 'Could not send OTP. Check the number and try again.'));
@@ -153,7 +151,7 @@ export default function LoginFlowPage() {
   }
 
   if (step === 'OTP') {
-    const len = OTP_LENGTH[role];
+    const len = OTP_LENGTH;
     return (
       <AuthShell
         eyebrow="Verify"

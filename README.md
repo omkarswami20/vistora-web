@@ -61,7 +61,7 @@ The backend (`O:\projects\VistoraServer`, Fastify 5) behaves like this, and the 
 
 ## Notes / assumptions
 
-- Dev OTPs (`999999` guest, `118899` host, `55555` admin) aren't hardcoded in the UI — the OTP screen just tells you to check the backend terminal, matching the "DEV-ONLY" note in the PRD.
+- Dev OTPs (`123456` for every role) aren't hardcoded in the UI — the OTP screen just tells you to check the backend terminal, matching the "DEV-ONLY" note in the PRD.
 - Tokens are kept in `localStorage`, mirrored into the `auth` slice on load. If you'd rather move to httpOnly cookies later, that only touches `authSlice.ts` and `authApi.ts`.
 - Search, booking, payments and a user list for admins are not built: the backend has no endpoints for them yet.
 - Admin has no MPIN and no tab-lock, per the PRD's explicit call-out.
