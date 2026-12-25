@@ -62,8 +62,8 @@ export default function LoginFlowPage() {
     try {
       const data = await verifyOtp({ mobile, otp }).unwrap();
 
-      if (data.role === 'ADMIN' && data.accessToken && data.refreshToken && data.user) {
-        dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
+      if (data.role === 'ADMIN' && data.accessToken && data.user) {
+        dispatch(setCredentials({ user: data.user, accessToken: data.accessToken }));
         navigate('/admin', { replace: true });
         return;
       }
@@ -89,7 +89,7 @@ export default function LoginFlowPage() {
     }
     try {
       const data = await setMpin({ mobile, otpTicket, mpin }).unwrap();
-      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
+      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken }));
       navigate(location.state?.returnTo ?? homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Could not set MPIN. Please try again.'));
@@ -105,7 +105,7 @@ export default function LoginFlowPage() {
     }
     try {
       const data = await verifyMpin({ mobile, otpTicket, mpin }).unwrap();
-      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken }));
+      dispatch(setCredentials({ user: data.user, accessToken: data.accessToken }));
       navigate(location.state?.returnTo ?? homeFor(data.user.role), { replace: true });
     } catch (err) {
       setError(extractError(err, 'Incorrect MPIN. Please try again.'));

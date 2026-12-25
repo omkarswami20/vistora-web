@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { CodeInput } from './CodeInput';
-import { authApi, useUnlockMpinMutation, useLogoutMutation } from '../../store/authApi';
+import { useUnlockMpinMutation } from '../../store/authApi';
+import { useSignOut } from '../../lib/useSignOut';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { unlockSession, clearCredentials } from '../../store/authSlice';
+import { unlockSession } from '../../store/authSlice';
 import type { ApiErrorShape } from '../../types/auth.types';
 
 export function TabLockOverlay() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
-  const refreshToken = useAppSelector((s) => s.auth.refreshToken);
   const [unlockMpin, { isLoading }] = useUnlockMpinMutation();
-  const [logout] = useLogoutMutation();
+  const signOut = useSignOut();
 
   const [mpin, setMpin] = useState('');
   const [error, setError] = useState('');
@@ -30,15 +30,6 @@ export function TabLockOverlay() {
       const fetchErr = err as { data?: ApiErrorShape };
       setError(fetchErr.data?.message ?? 'Invalid MPIN');
       setMpin('');
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      if (refreshToken) await logout({ refreshToken }).unwrap();
-    } finally {
-      dispatch(clearCredentials());
-      dispatch(authApi.util.resetApiState());
     }
   };
 
@@ -63,7 +54,7 @@ export function TabLockOverlay() {
           </button>
         </form>
 
-        <button onClick={() => void handleLogout()} className="mt-4 text-xs text-ink-soft underline hover:text-error">
+        <button onClick={() => void signOut()} className="mt-4 text-xs text-ink-soft underline hover:text-error">
           Log out instead
         </button>
       </div>
