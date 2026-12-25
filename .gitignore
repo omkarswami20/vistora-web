@@ -33,3 +33,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Local context for AI tools: kept on this machine only
+.claude/
+CLAUDE.md
