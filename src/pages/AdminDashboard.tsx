@@ -76,8 +76,8 @@ export default function AdminDashboard() {
 
         {tab === 'overview' && stats && (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat label="Guests" value={stats.guests} />
-            <Stat label="Hosts" value={stats.hosts} />
+            <Stat label="Members" value={stats.members} />
+            <Stat label="Members hosting" value={stats.hosts} />
             <Stat label="Suspended" value={stats.suspended} />
             <Stat label="Listings" value={stats.listings} />
             <Stat label="Hidden listings" value={stats.hidden} />
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
             <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={tab === 'users' ? 'Search name, email or mobile' : 'Search title, place or host'} aria-label="Search" className="input mt-0 max-w-sm" />
             {tab === 'users' && (
               <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role" className="input mt-0 w-auto">
-                <option value="">All roles</option><option value="GUEST">Guests</option><option value="HOST">Hosts</option><option value="ADMIN">Admins</option>
+                <option value="">All roles</option><option value="MEMBER">Members</option><option value="ADMIN">Admins</option>
               </select>
             )}
           </div>

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Alert } from '../ui/Feedback';
 import { useCreateBookingMutation } from '../../store/bookingApi';
+import { useGetMyPropertiesQuery } from '../../store/propertyApi';
 import { useAppSelector } from '../../store/hooks';
 import { addDays, formatDate, formatPrice, nightsBetween, today } from '../../lib/format';
 import { apiError } from '../../utils/apiError';
@@ -15,6 +16,9 @@ export function BookingPanel({ property }: { property: PropertyDetails }) {
   const [checkOut, setCheckOut] = useState(params.get('check_out') ?? '');
   const [guests, setGuests] = useState(1);
   const [createBooking, { isLoading, error, data, reset }] = useCreateBookingMutation();
+
+  const mine = useGetMyPropertiesQuery(user?.id ?? 0, { skip: user?.role !== 'MEMBER' });
+  const own = Boolean(mine.data?.properties.some((p) => p.id === property.id));
 
   const nights = nightsBetween(checkIn, checkOut);
   const booked = property.booked ?? [];
@@ -62,12 +66,14 @@ export function BookingPanel({ property }: { property: PropertyDetails }) {
 
           {!user ? (
             <Link to="/login" state={{ returnTo: location.pathname + location.search }} className="btn-primary w-full">Log in to book</Link>
-          ) : user.role === 'GUEST' ? (
+          ) : own ? (
+            <Link to="/host" className="btn-outline w-full">This is your place · manage it</Link>
+          ) : user.role === 'MEMBER' ? (
             <button type="submit" disabled={isLoading || clash} className="btn-primary w-full py-3">{isLoading ? 'Sending…' : 'Request to book'}</button>
           ) : (
-            <p className="rounded-xl bg-paper px-4 py-3 text-center text-sm text-ink-soft">Log in as a guest to book.</p>
+            <p className="rounded-xl bg-paper px-4 py-3 text-center text-sm text-ink-soft">Admin accounts cannot book.</p>
           )}
-          <p className="text-center text-xs text-ink-soft">You pay nothing now. The host confirms first.</p>
+          <p className="text-center text-xs text-ink-soft">You pay nothing now. Pay after the host confirms.</p>
         </form>
       )}
 

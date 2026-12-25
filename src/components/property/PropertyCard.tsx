@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Photo } from './Photo';
 import { Icon } from '../ui/Icon';
+import { Rating } from '../ui/Stars';
 import { formatPrice } from '../../lib/format';
 import { useSaved } from '../../lib/hooks';
 import type { PropertySummary } from '../../types/property.types';
@@ -29,7 +30,10 @@ export function PropertyCard({ property, footer, search = '' }: { property: Prop
         {off && <span className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">{hidden ? 'Hidden by admin' : 'Paused'}</span>}
       </div>
       <div className="pt-3">
-        <h3 className="line-clamp-1 text-lg font-semibold">{property.title}</h3>
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="line-clamp-1 text-lg font-semibold">{property.title}</h3>
+          <Rating value={property.rating} count={property.review_count} />
+        </div>
         <p className="flex items-center gap-1 text-sm text-ink-soft">
           <Icon name="pin" className="size-3.5 shrink-0" />
           <span className="truncate">{property.location}</span>

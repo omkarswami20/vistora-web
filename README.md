@@ -15,12 +15,13 @@ Runs on `http://localhost:5173` and expects the backend at `http://localhost:500
 
 | Who | What they can do |
 |---|---|
-| Visitor | Search by place, dates, guests, price and amenities; sort; page; save places (kept in the browser); share a listing |
-| Guest | Request a booking with a price breakdown; My trips; cancel before check-in; see the host's number once confirmed |
-| Host | Dashboard with totals; accept or decline requests; create and edit listings with photo upload, AI description (with undo) and a saved draft; pause, publish, delete |
+| Visitor | Search by place, dates, guests, price and amenities; sort; page; save places; share; read reviews |
+| Member, travelling | Request a booking; My trips; trip page with countdown, pretend payment, arrival guide and chat; review after check-out |
+| Member, hosting | "Switch to hosting": totals, accept or decline, listings with photo upload, AI description, arrival guide, pause, delete; reply to reviews |
 | Admin | Overview; search users, suspend or restore, reset MPIN; hide or restore listings; audit log |
 
-Sign-in is OTP then MPIN (admins: OTP only). The screen locks when the tab is hidden and stays locked after a reload.
+One account both books and hosts; you cannot book your own place. Sign-in is OTP then MPIN (admins: OTP
+only). The screen locks when the tab is hidden and stays locked after a reload.
 
 ## Screens
 
@@ -28,9 +29,9 @@ Sign-in is OTP then MPIN (admins: OTP only). The screen locks when the tab is hi
 |---|---|
 | `/explore`, `/properties/:id`, `/saved` | anyone |
 | `/register`, `/login` | signed out |
-| `/trips` | GUEST |
-| `/host`, `/host/new`, `/host/properties/:id/edit` | HOST |
-| `/admin` | ADMIN |
+| `/trips`, `/trips/:id` | member |
+| `/host`, `/host/new`, `/host/properties/:id/edit` | member |
+| `/admin` | admin |
 
 ## Structure
 
@@ -42,7 +43,7 @@ Sign-in is OTP then MPIN (admins: OTP only). The screen locks when the tab is hi
 
 ## Backend
 
-Needs the Fastify API (`VistoraServer`) with migrations up to `006` applied. `VITE_API_URL` points at
+Needs the Fastify API (`VistoraServer`) with migrations up to `010` applied. `VITE_API_URL` points at
 `<api>/api`; uploaded photos are loaded from the same host.
 
 ## Notes / assumptions

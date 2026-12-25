@@ -9,6 +9,7 @@ import LoginFlowPage from './pages/LoginFlowPage';
 import ExplorePage from './pages/ExplorePage';
 import PropertyDetailPage from './pages/PropertyDetailPage';
 import TripsPage from './pages/guest/TripsPage';
+import TripPage from './pages/TripPage';
 import SavedPage from './pages/guest/SavedPage';
 import HostDashboard from './pages/HostDashboard';
 import NewListingPage from './pages/host/NewListingPage';
@@ -36,10 +37,11 @@ function AppShell() {
       <Route path="/saved" element={<SavedPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginFlowPage />} />
-      <Route path="/trips" element={only('GUEST', <TripsPage />)} />
-      <Route path="/host" element={only('HOST', <HostDashboard />)} />
-      <Route path="/host/new" element={only('HOST', <NewListingPage />)} />
-      <Route path="/host/properties/:id/edit" element={only('HOST', <EditListingPage />)} />
+      <Route path="/trips" element={only('MEMBER', <TripsPage />)} />
+      <Route path="/trips/:id" element={only('MEMBER', <TripPage />)} />
+      <Route path="/host" element={only('MEMBER', <HostDashboard />)} />
+      <Route path="/host/new" element={only('MEMBER', <NewListingPage />)} />
+      <Route path="/host/properties/:id/edit" element={only('MEMBER', <EditListingPage />)} />
       <Route path="/admin" element={only('ADMIN', <AdminDashboard />)} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

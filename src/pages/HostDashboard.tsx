@@ -21,7 +21,7 @@ export default function HostDashboard() {
   const tab = (params.get('tab') ?? 'listings') as Tab;
   const [find, setFind] = useState('');
   const listings = useGetMyPropertiesQuery(user?.id ?? 0, { skip: !user, refetchOnMountOrArgChange: true });
-  const bookings = useGetBookingsQuery(user?.id ?? 0, { skip: !user, pollingInterval: 30000, refetchOnMountOrArgChange: true });
+  const bookings = useGetBookingsQuery({ userId: user?.id ?? 0, as: 'host' }, { skip: !user, pollingInterval: 30000, refetchOnMountOrArgChange: true });
 
   const all = bookings.data?.bookings ?? [];
   const requests = all.filter((b) => b.status === 'PENDING' && b.check_in >= today());

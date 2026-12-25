@@ -15,7 +15,7 @@ export interface AdminListing {
 }
 
 export interface Stats {
-  guests: number;
+  members: number;
   hosts: number;
   suspended: number;
   listings: number;

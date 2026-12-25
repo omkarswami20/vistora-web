@@ -15,7 +15,7 @@ export default function TripsPage() {
   usePageTitle('My trips');
   const user = useAppSelector((s) => s.auth.user);
   const [tab, setTab] = useState<Tab>('upcoming');
-  const { data, error, isLoading } = useGetBookingsQuery(user?.id ?? 0, { pollingInterval: 30000, refetchOnMountOrArgChange: true });
+  const { data, error, isLoading } = useGetBookingsQuery({ userId: user?.id ?? 0, as: 'guest' }, { pollingInterval: 30000, refetchOnMountOrArgChange: true });
   const upcoming = (b: { status: string; check_out: string }) => (b.status === 'PENDING' || b.status === 'CONFIRMED') && b.check_out >= today();
   const shown = (data?.bookings ?? []).filter((b) => upcoming(b) === (tab === 'upcoming'));
 

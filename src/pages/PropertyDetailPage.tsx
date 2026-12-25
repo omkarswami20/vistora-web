@@ -6,8 +6,10 @@ import { Photo } from '../components/property/Photo';
 import { SaveButton } from '../components/property/PropertyCard';
 import { EmptyState, Modal } from '../components/ui/Feedback';
 import { Icon } from '../components/ui/Icon';
+import { Rating, Stars } from '../components/ui/Stars';
 import { useGetPropertyQuery } from '../store/propertyApi';
 import { usePageTitle } from '../lib/hooks';
+import { formatDate } from '../lib/format';
 
 export default function PropertyDetailPage() {
   const { id = '' } = useParams();
@@ -45,7 +47,7 @@ export default function PropertyDetailPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <h1 className="text-3xl font-semibold sm:text-4xl">{property.title}</h1>
-              <p className="mt-2 flex items-center gap-1.5 text-ink-soft"><Icon name="pin" /> {property.location}</p>
+              <p className="mt-2 flex items-center gap-1.5 text-ink-soft"><Icon name="pin" /> {property.location} <Rating value={property.rating} count={property.review_count} /></p>
             </div>
             <div className="flex items-center gap-2">
               <button onClick={() => void share()} className="btn-outline btn-sm"><Icon name={copied ? 'check' : 'share'} /> {copied ? 'Link copied' : 'Share'}</button>
@@ -81,6 +83,22 @@ export default function PropertyDetailPage() {
               ) : (
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {property.amenities.map((a) => <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-sm"><Icon name="check" className="size-4 text-success" /> {a.name}</li>)}
+                </ul>
+              )}
+
+              <h2 className="mt-10 text-2xl font-semibold">Reviews</h2>
+              {!property.reviews?.length ? (
+                <p className="mt-3 text-ink-soft">No reviews yet. Guests can review after their stay.</p>
+              ) : (
+                <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {property.reviews.map((r, i) => (
+                    <li key={i} className="card p-4">
+                      <Stars value={r.rating} />
+                      <p className="mt-2 break-words text-sm">{r.comment}</p>
+                      <p className="mt-2 text-xs text-ink-soft">{r.name} · {formatDate(r.date)}</p>
+                      {r.reply && <p className="mt-3 break-words rounded-xl bg-paper p-3 text-sm text-ink-soft"><b className="text-ink">{property.host_name} replied:</b> {r.reply}</p>}
+                    </li>
+                  ))}
                 </ul>
               )}
 

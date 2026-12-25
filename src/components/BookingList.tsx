@@ -24,6 +24,7 @@ export function BookingList({ bookings, as }: { bookings: Booking[]; as: 'GUEST'
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={b.status} />
+                {b.status === 'CONFIRMED' && <span className={`text-xs font-semibold ${b.paid ? 'text-success' : 'text-brand'}`}>{b.paid ? 'Paid' : 'Payment due'}</span>}
                 <span className="text-xs text-ink-soft">Booking #{b.id}</span>
               </div>
               <h3 className="mt-2 truncate text-lg font-semibold"><Link to={`/properties/${b.property_id}`} className="hover:underline">{b.title}</Link></h3>
@@ -32,7 +33,12 @@ export function BookingList({ bookings, as }: { bookings: Booking[]; as: 'GUEST'
             </div>
             <div className="flex flex-row items-center justify-between gap-3 sm:flex-col sm:items-end">
               <p className="font-display text-xl font-semibold">{formatPrice(b.total_price)}</p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
+                {b.status === 'CONFIRMED' && (
+                  <Link to={`/trips/${b.id}`} className="btn-dark btn-sm">
+                    {as === 'GUEST' && b.check_out <= today() ? 'Rate your stay' : 'Open trip'}
+                  </Link>
+                )}
                 {as === 'HOST' && b.status === 'PENDING' && open && (
                   <>
                     <button disabled={isLoading} onClick={() => void act({ id: b.id, action: 'confirm' })} className="btn-primary btn-sm">Accept</button>

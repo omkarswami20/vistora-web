@@ -7,9 +7,9 @@ import { Icon } from './ui/Icon';
 
 const LINKS = {
   visitor: [['/explore', 'Explore'], ['/saved', 'Saved']],
-  GUEST: [['/explore', 'Explore'], ['/trips', 'My trips'], ['/saved', 'Saved']],
-  HOST: [['/host', 'Dashboard'], ['/host/new', 'New listing'], ['/explore', 'Explore']],
-  ADMIN: [['/admin', 'Admin'], ['/explore', 'Explore']],
+  travelling: [['/explore', 'Explore'], ['/trips', 'My trips'], ['/saved', 'Saved']],
+  hosting: [['/host', 'Dashboard'], ['/host/new', 'New listing']],
+  admin: [['/admin', 'Admin'], ['/explore', 'Explore']],
 } as const;
 
 export function Logo({ light = false }: { light?: boolean }) {
@@ -28,7 +28,11 @@ export function AppLayout({ children, wide = false }: { children: ReactNode; wid
   // The mobile menu is open only for the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
-  const links = LINKS[user?.role ?? 'visitor'];
+  // One account, two hats: the address decides which menu is shown.
+  const hosting = pathname === '/host' || pathname.startsWith('/host/');
+  const member = user?.role === 'MEMBER';
+  const links = LINKS[!user ? 'visitor' : !member ? 'admin' : hosting ? 'hosting' : 'travelling'];
+  const swap = hosting ? { to: '/explore', label: 'Switch to travelling' } : { to: '/host', label: 'Switch to hosting' };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -56,6 +60,7 @@ export function AppLayout({ children, wide = false }: { children: ReactNode; wid
           <div className="ml-auto flex items-center gap-2">
             {user ? (
               <>
+                {member && <Link to={swap.to} className="btn-outline btn-sm max-md:hidden">{swap.label}</Link>}
                 <span className="hidden items-center gap-2 text-sm font-medium sm:flex">
                   <span className="grid size-9 place-items-center rounded-full bg-forest font-semibold text-white">{user.name.charAt(0)}</span>
                   <span className="max-w-32 truncate">{user.name}</span>
@@ -75,6 +80,7 @@ export function AppLayout({ children, wide = false }: { children: ReactNode; wid
         </div>
         {open && <nav className="flex flex-col gap-1 border-t border-line px-4 py-3 md:hidden">
           {nav}
+          {member && <NavLink to={swap.to} end className={navClass}>{swap.label}</NavLink>}
           {!user && <NavLink to="/register" className={navClass}>Sign up</NavLink>}
         </nav>}
       </header>
@@ -85,7 +91,7 @@ export function AppLayout({ children, wide = false }: { children: ReactNode; wid
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-ink-soft sm:px-6">
           <Logo />
           <p>Stays hosted by real people. Phone numbers are shared only after a booking is confirmed.</p>
-          <p>Demo project · no real payments</p>
+          <p>Demo project · payments are pretend</p>
         </div>
       </footer>
     </div>

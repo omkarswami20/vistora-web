@@ -1,4 +1,4 @@
-export type Role = 'GUEST' | 'HOST' | 'ADMIN';
+export type Role = 'MEMBER' | 'ADMIN';
 
 export interface User {
   id: number;
@@ -14,7 +14,6 @@ export interface RegisterPayload {
   name: string;
   email: string;
   mobile: string;
-  role: 'GUEST' | 'HOST';
 }
 
 export interface OtpVerifyResponse {

@@ -7,7 +7,7 @@ import type { ApiErrorShape } from '../types/auth.types';
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [register, { isLoading }] = useRegisterMutation();
-  const [form, setForm] = useState({ name: '', email: '', mobile: '', role: 'GUEST' as 'GUEST' | 'HOST' });
+  const [form, setForm] = useState({ name: '', email: '', mobile: '' });
   const [error, setError] = useState('');
 
   const update = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -35,7 +35,7 @@ export default function RegisterPage() {
     <AuthShell
       eyebrow="Create account"
       title="Join Vistora"
-      subtitle="Register as a guest to book stays, or a host to list properties."
+      subtitle="One account to book stays and to host your own place."
       footer={
         <>
           Already have an account?{' '}
@@ -46,24 +46,7 @@ export default function RegisterPage() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2">
-          {(['GUEST', 'HOST'] as const).map((role) => (
-            <button
-              key={role}
-              type="button"
-              onClick={() => setForm((f) => ({ ...f, role }))}
-              className={`rounded-lg border-2 py-2 text-sm font-medium transition ${
-                form.role === role
-                  ? 'border-brand bg-brand/10 text-brand'
-                  : 'border-line text-ink-soft hover:border-ink-soft/40'
-              }`}
-            >
-              {role === 'GUEST' ? 'I\u2019m a Guest' : 'I\u2019m a Host'}
-            </button>
-          ))}
-        </div>
-
-        <FieldInput label="Full name" value={form.name} onChange={update('name')} placeholder="Sameer Guest" required />
+        <FieldInput label="Full name" value={form.name} onChange={update('name')} placeholder="Asha Rao" required />
         <FieldInput
           label="Email"
           type="email"

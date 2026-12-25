@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { BookingStatus } from '../../types/booking.types';
 import { Icon } from './Icon';
 
@@ -9,7 +10,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  return (
+  // Drawn on <body>: an animated or transformed parent would otherwise trap the dialog inside it.
+  return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/50 p-4 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="card max-h-[90vh] w-full max-w-md animate-rise overflow-y-auto p-6">
         <div className="flex items-start justify-between gap-4">
@@ -20,7 +22,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         </div>
         <div className="mt-3">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

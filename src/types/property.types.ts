@@ -19,6 +19,8 @@ export interface PropertySummary {
   description?: string | null;
   is_active?: boolean;
   admin_hidden?: boolean;
+  rating?: number | null;
+  review_count?: number;
 }
 
 export interface PropertyDetails extends PropertySummary {
@@ -26,6 +28,7 @@ export interface PropertyDetails extends PropertySummary {
   amenities: Amenity[];
   host_name: string;
   booked?: { check_in: string; check_out: string }[];
+  reviews?: { name: string; rating: number; comment: string; reply: string | null; date: string }[];
 }
 
 export interface SearchArgs {

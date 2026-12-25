@@ -6,5 +6,4 @@ export function apiError(error: unknown, fallback = 'Something went wrong. Pleas
   return data?.errors?.[0]?.message ?? data?.message ?? fallback;
 }
 
-export const homeFor = (role: string) =>
-  role === 'ADMIN' ? '/admin' : role === 'HOST' ? '/host' : '/explore';
+export const homeFor = (role: string) => (role === 'ADMIN' ? '/admin' : '/explore');
