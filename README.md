@@ -46,6 +46,11 @@ only). The screen locks when the tab is hidden and stays locked after a reload.
 Needs the Fastify API (`VistoraServer`) with migrations up to `010` applied. `VITE_API_URL` points at
 `<api>/api`; uploaded photos are loaded from the same host.
 
+## Deploying
+
+`vercel.json` serves the app and forwards `/api/*` to the API (replace `YOUR-API` first). Leave
+`VITE_API_URL` unset there. All steps are in the API repository, `docs/deploy.md`.
+
 ## Notes / assumptions
 
 - The OTP is not hardcoded in the UI. With `DEMO_MODE=true` on the API the login screen shows a demo
